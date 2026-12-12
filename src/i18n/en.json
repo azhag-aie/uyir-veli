@@ -1,7 +1,7 @@
 {
   "app": {
-    "title": "Uyir Veli",
-    "subtitle": "உயிர் வேலிகள்",
+    "title": "Itteri — Uyir Veli",
+    "subtitle": "இட்டேரி — உயிர் வேலிகள்",
     "tagline": "Ainthinai Bio-Fencing Knowledge Base & Recommendation Engine for Tamil Nadu Agroecology",
     "offlineReady": "Offline Ready",
     "cachingOffline": "Preparing offline cache...",
@@ -227,7 +227,7 @@
     "printDate": "Generated Date",
     "printFarmerInputs": "Land & Protection Profile",
     "printChecklistNote": "Check off each planting material as you source cuttings or saplings from local nurseries.",
-    "printFooter": "Uyir Veli (உயிர் வேலிகள்) — Open-Source Ainthinai Agroecology Knowledge Base · uyir-veli.org",
+    "printFooter": "Itteri — Uyir Veli (இட்டேரி — உயிர் வேலிகள்) — Open-Source Ainthinai Agroecology Knowledge Base · uyir-veli.org",
     "speciesCount": "{{count}} species"
   },
   "diagram": {

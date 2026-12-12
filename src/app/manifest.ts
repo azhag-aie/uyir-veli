@@ -9,8 +9,8 @@ const basePath =
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: basePath,
-    name: 'உயிர் வேலிகள் - Uyir Veli',
-    short_name: 'உயிர் வேலி',
+    name: 'இட்டேரி — உயிர் வேலிகள் (Uyir Veli)',
+    short_name: 'இட்டேரி · உயிர் வேலி',
     description:
       'Ainthinai Bio-Fencing Knowledge Base & Recommendation Engine for Tamil Nadu Agroecology.',
     theme_color: '#1B5E20',

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
-    "postbuild": "node scripts/generate-sw.mjs",
+    "postbuild": "node scripts/generate-seo.mjs && node scripts/generate-sw.mjs",
     "preview": "npx serve out",
     "clean": "node -e \"for (const d of ['.next','out','dist']) require('node:fs').rmSync(d,{recursive:true,force:true})\"",
     "lint": "next typegen && tsc --noEmit",

@@ -38,6 +38,12 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         ? { 'aria-hidden': true }
         : { role: 'img', 'aria-label': label })}
     >
+      {!decorative && (
+        <>
+          <title>{label}</title>
+          <desc>Ainthinai five-landscape living bio-fence emblem for Itteri Uyir Veli.</desc>
+        </>
+      )}
       <defs>
         <radialGradient id={id('emblemBg')} cx="50%" cy="45%" r="55%">
           <stop offset="0%" stopColor="#1B4332" />

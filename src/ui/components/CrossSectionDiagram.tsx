@@ -98,6 +98,8 @@ export const CrossSectionDiagram: React.FC<CrossSectionDiagramProps> = React.mem
           aria-label={t.dashboard.diagramTitle}
           className="w-full min-w-[600px] h-auto"
         >
+          <title>{t.dashboard.diagramTitle}</title>
+          <desc>{t.dashboard.diagramSubtitle}</desc>
           {/* Sky & Ground Baseline */}
           <line
             x1="16"
