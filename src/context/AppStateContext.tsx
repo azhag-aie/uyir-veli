@@ -1,17 +1,20 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import rulesData from '../data/rules.json';
-import {
-  CANONICAL_SPECIES_COUNT,
-  getCachedPlants,
-  loadPlants,
-} from './data/plantsLoader.ts';
-import { generateBioFencePlan } from './engine/recommend.ts';
-import { useOnlineStatus } from './hooks/useOnlineStatus.ts';
-import { usePWAInstall } from './hooks/usePWAInstall.ts';
-import { useI18n } from './i18n/I18nContext.tsx';
+import { useRouter } from 'next/navigation';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import rulesData from '../../data/rules.json';
+import { getCachedPlants, loadPlants } from '../data/plantsLoader.ts';
+import { generateBioFencePlan } from '../engine/recommend.ts';
+import { useOnlineStatus } from '../hooks/useOnlineStatus.ts';
+import { usePWAInstall } from '../hooks/usePWAInstall.ts';
 import type {
   PerimeterUnit,
   RecommendationResult,
@@ -22,33 +25,13 @@ import type {
   ThreatType,
   UserInput,
   WaterAvailability,
-} from './types/index.ts';
-import { Header, type AppScreen } from './ui/components/Header.tsx';
-import { HomeScreen } from './ui/screens/HomeScreen.tsx';
-import { scheduleIdleWork } from './utils/idleSchedule.ts';
-import { prefetchWizard } from './utils/prefetch.ts';
+} from '../types/index.ts';
+import { scheduleIdleWork } from '../utils/idleSchedule.ts';
+import { prefetchDashboard, prefetchWizard } from '../utils/prefetch.ts';
 
-const WizardScreen = dynamic(
-  () => import('./ui/screens/WizardScreen.tsx').then((m) => m.WizardScreen),
-  { ssr: false }
-);
-const DashboardScreen = dynamic(
-  () =>
-    import('./ui/screens/DashboardScreen.tsx').then((m) => m.DashboardScreen),
-  { ssr: false }
-);
-const BookScreen = dynamic(
-  () => import('./ui/screens/BookScreen.tsx').then((m) => m.BookScreen),
-  { ssr: false }
-);
-const PrintReport = dynamic(
-  () => import('./ui/components/PrintReport.tsx').then((m) => m.PrintReport),
-  { ssr: false }
-);
+export const CANONICAL_RULES = rulesData as RulesConfig;
 
-const CANONICAL_RULES = rulesData as RulesConfig;
-
-const DEFAULT_INPUT: UserInput = {
+export const DEFAULT_INPUT: UserInput = {
   thinai: 'Kurinji',
   soil: 'Gravelly',
   water: 'Moderate',
@@ -199,18 +182,35 @@ function loadSavedInput(): UserInput {
   return DEFAULT_INPUT;
 }
 
-export default function App() {
-  const { lang, t, format } = useI18n();
+interface AppStateContextValue {
+  wizardStep: 1 | 2;
+  setWizardStep: (step: 1 | 2) => void;
+  userInput: UserInput;
+  setUserInput: React.Dispatch<React.SetStateAction<UserInput>>;
+  plan: RecommendationResult | null;
+  isOnline: boolean;
+  swReady: boolean;
+  selectThinai: (thinai: ThinaiInput) => void;
+  generatePlan: () => void;
+  ensurePlanLoaded: () => void;
+  startOver: () => void;
+}
+
+const AppStateContext = createContext<AppStateContextValue | null>(null);
+
+export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const router = useRouter();
   const [wizardStep, setWizardStep] = useState<1 | 2>(1);
-  const [screen, setScreen] = useState<AppScreen>('home');
   const [userInput, setUserInput] = useState<UserInput>(DEFAULT_INPUT);
   const [plan, setPlan] = useState<RecommendationResult | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   const isOnline = useOnlineStatus();
   const { swReady } = usePWAInstall();
-  const hasPlanRef = useRef(false);
-  hasPlanRef.current = !!plan;
+  const userInputRef = useRef(userInput);
+  userInputRef.current = userInput;
 
   useEffect(() => {
     let cancelled = false;
@@ -224,41 +224,27 @@ export default function App() {
       void loadPlants().then((plants) => {
         if (cancelled) return;
         setPlan(generateBioFencePlan(bootInput, plants, CANONICAL_RULES));
-        setScreen('dashboard');
-        window.history.replaceState({ screen: 'dashboard' }, '');
+        router.replace('/blueprint/');
       });
     } else {
       setUserInput(loadSavedInput());
-      window.history.replaceState({ screen: 'home' }, '');
     }
 
     setHydrated(true);
 
     const cancelIdlePrefetch =
       !sharedUrlInput && !isAutostart
-        ? scheduleIdleWork(prefetchWizard, 1500)
+        ? scheduleIdleWork(() => {
+            prefetchWizard();
+            prefetchDashboard();
+          }, 1500)
         : () => {};
 
-    const handlePopState = (event: PopStateEvent) => {
-      const target = (event.state as { screen?: AppScreen } | null)?.screen;
-      if (target === 'dashboard' && !hasPlanRef.current) {
-        setScreen('wizard');
-        return;
-      }
-      if (target === 'home' || target === 'wizard' || target === 'dashboard' || target === 'book') {
-        setScreen(target);
-      } else {
-        setScreen('home');
-      }
-    };
-
-    window.addEventListener('popstate', handlePopState);
     return () => {
       cancelled = true;
       cancelIdlePrefetch();
-      window.removeEventListener('popstate', handlePopState);
     };
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -269,15 +255,7 @@ export default function App() {
     }
   }, [userInput, hydrated]);
 
-  const navigateWithHistory = useCallback((nextScreen: AppScreen) => {
-    setScreen(nextScreen);
-    if (typeof window !== 'undefined') {
-      window.history.pushState({ screen: nextScreen }, '');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
-
-  const handleSelectThinai = useCallback(
+  const selectThinai = useCallback(
     (thinai: ThinaiInput) => {
       setUserInput((prev) => {
         if (thinai === 'Unknown') {
@@ -297,15 +275,12 @@ export default function App() {
         };
       });
       setWizardStep(1);
-      navigateWithHistory('wizard');
+      router.push('/wizard/');
     },
-    [navigateWithHistory]
+    [router]
   );
 
-  const userInputRef = useRef(userInput);
-  userInputRef.current = userInput;
-
-  const handleGeneratePlan = useCallback(() => {
+  const generatePlan = useCallback(() => {
     const cachedPlants = getCachedPlants();
     if (cachedPlants) {
       const generated = generateBioFencePlan(
@@ -314,7 +289,7 @@ export default function App() {
         CANONICAL_RULES
       );
       setPlan(generated);
-      navigateWithHistory('dashboard');
+      router.push('/blueprint/');
       return;
     }
 
@@ -325,11 +300,23 @@ export default function App() {
         CANONICAL_RULES
       );
       setPlan(generated);
-      navigateWithHistory('dashboard');
+      router.push('/blueprint/');
     });
-  }, [navigateWithHistory]);
+  }, [router]);
 
-  const handleStartOver = useCallback(() => {
+  const ensurePlanLoaded = useCallback(() => {
+    const current = userInputRef.current;
+    const cachedPlants = getCachedPlants();
+    if (cachedPlants) {
+      setPlan(generateBioFencePlan(current, cachedPlants, CANONICAL_RULES));
+      return;
+    }
+    void loadPlants().then((plants) => {
+      setPlan(generateBioFencePlan(userInputRef.current, plants, CANONICAL_RULES));
+    });
+  }, []);
+
+  const startOver = useCallback(() => {
     setUserInput({
       thinai: 'Unknown',
       soil: 'Red_Soil',
@@ -340,95 +327,45 @@ export default function App() {
     });
     setPlan(null);
     setWizardStep(1);
-    navigateWithHistory('home');
-  }, [navigateWithHistory]);
+    router.push('/');
+  }, [router]);
 
-  const handleNavigate = useCallback(
-    (target: AppScreen) => {
-      if (target === 'dashboard' && !hasPlanRef.current) return;
-      navigateWithHistory(target);
-    },
-    [navigateWithHistory]
-  );
-
-  const handleBackHome = useCallback(
-    () => handleNavigate('home'),
-    [handleNavigate]
-  );
-  const handleEditInputs = useCallback(
-    () => handleNavigate('wizard'),
-    [handleNavigate]
+  const value = useMemo<AppStateContextValue>(
+    () => ({
+      wizardStep,
+      setWizardStep,
+      userInput,
+      setUserInput,
+      plan,
+      isOnline,
+      swReady,
+      selectThinai,
+      generatePlan,
+      ensurePlanLoaded,
+      startOver,
+    }),
+    [
+      wizardStep,
+      userInput,
+      plan,
+      isOnline,
+      swReady,
+      selectThinai,
+      generatePlan,
+      ensurePlanLoaded,
+      startOver,
+    ]
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip flex flex-col bg-primary text-ink transition-colors duration-200">
-      <Header
-        screen={screen}
-        hasPlan={!!plan}
-        onNavigate={handleNavigate}
-        isOnline={isOnline}
-        swReady={swReady}
-      />
-
-      <div className="flex-1">
-        {screen === 'home' && (
-          <HomeScreen
-            lang={lang}
-            rules={CANONICAL_RULES}
-            t={t}
-            onSelectThinai={handleSelectThinai}
-          />
-        )}
-
-        {screen === 'wizard' && (
-          <WizardScreen
-            lang={lang}
-            rules={CANONICAL_RULES}
-            t={t}
-            step={wizardStep}
-            onStepChange={setWizardStep}
-            value={userInput}
-            onChange={setUserInput}
-            onBackHome={handleBackHome}
-            onGenerate={handleGeneratePlan}
-          />
-        )}
-
-        {screen === 'book' && (
-          <BookScreen lang={lang} t={t} format={format} />
-        )}
-
-        {screen === 'dashboard' && plan && (
-          <>
-            <DashboardScreen
-              lang={lang}
-              t={t}
-              input={userInput}
-              result={plan}
-              rules={CANONICAL_RULES}
-              onEditInputs={handleEditInputs}
-              onStartOver={handleStartOver}
-            />
-            <PrintReport
-              lang={lang}
-              t={t}
-              input={userInput}
-              result={plan}
-              rules={CANONICAL_RULES}
-            />
-          </>
-        )}
-      </div>
-
-      <footer className="no-print border-t border-subtle bg-elevated mt-12 transition-colors duration-200">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-muted">
-          <span>
-            {t.app.title} ({t.app.subtitle}) ·{' '}
-            {format(t.app.speciesFooter, { count: CANONICAL_SPECIES_COUNT })}
-          </span>
-          <span>MIT License · Botanical Dataset CC BY-SA 4.0</span>
-        </div>
-      </footer>
-    </div>
+    <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>
   );
+};
+
+export function useAppState(): AppStateContextValue {
+  const ctx = useContext(AppStateContext);
+  if (!ctx) {
+    throw new Error('useAppState must be used within AppStateProvider');
+  }
+  return ctx;
 }

@@ -606,7 +606,7 @@ const ILLUSTRATIONS: Record<string, React.FC> = {
 export const BookTopicIllustration: React.FC<{ topic: string }> = React.memo(({ topic }) => {
   const Illustration = ILLUSTRATIONS[topic] ?? ThreeTierOverview;
   return (
-    <figure className="mb-6 overflow-hidden rounded-2xl border border-stone-200 bg-surface">
+    <figure className="overflow-hidden rounded-2xl border border-subtle bg-(--diagram-surface)">
       <Illustration />
     </figure>
   );

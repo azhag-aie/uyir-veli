@@ -49,16 +49,28 @@ interface DashboardScreenProps {
 function renderAlertStyle(alert: RegionalAlert) {
   if (alert.severity === 'critical') {
     return {
-      container: 'border-red-300 bg-red-50 text-red-950',
-      icon: <AlertOctagon className="w-5 h-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />,
-      labelColor: 'text-red-800',
+      container:
+        'border-(--alert-critical-border) bg-(--alert-critical-bg) text-(--alert-critical-text)',
+      icon: (
+        <AlertOctagon
+          className="w-5 h-5 text-(--alert-critical-text) shrink-0 mt-0.5"
+          aria-hidden="true"
+        />
+      ),
+      labelColor: 'text-(--alert-critical-text)',
     };
   }
   if (alert.severity === 'warning') {
     return {
-      container: 'border-amber-300 bg-amber-50 text-amber-950',
-      icon: <AlertTriangle className="w-5 h-5 text-turmeric shrink-0 mt-0.5" aria-hidden="true" />,
-      labelColor: 'text-turmeric-dark',
+      container:
+        'border-(--alert-warning-border) bg-(--alert-warning-bg) text-(--alert-warning-text)',
+      icon: (
+        <AlertTriangle
+          className="w-5 h-5 text-turmeric shrink-0 mt-0.5"
+          aria-hidden="true"
+        />
+      ),
+      labelColor: 'text-(--alert-warning-text)',
     };
   }
   return {
@@ -408,7 +420,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
               </div>
 
               {tier.is_empty ? (
-                <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 sm:p-5 flex items-start gap-3.5 text-amber-950">
+                <div className="rounded-xl border border-(--alert-warning-border) bg-(--alert-warning-bg) p-4 sm:p-5 flex items-start gap-3.5 text-(--alert-warning-text)">
                   <AlertTriangle
                     className="w-5 h-5 text-turmeric shrink-0 mt-0.5"
                     aria-hidden="true"
@@ -483,8 +495,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm tabular-nums">
+          <div className="table-scroll-wrap">
+            <table className="w-full min-w-[580px] text-left border-collapse text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-subtle bg-secondary text-xs font-semibold text-ink-secondary">
                   <th className="px-4 sm:px-6 py-3">{t.dashboard.colPlant}</th>
@@ -614,7 +626,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
             <button
               type="button"
               onClick={handleDownloadJson}
-              className="tactile-press cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-strong bg-elevated px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent min-h-[36px]"
+              className="tactile-press cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-strong bg-elevated px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent min-h-[44px]"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t.dashboard.downloadJson}</span>
@@ -624,7 +636,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
               onClick={() => {
                 void handleCopyJson();
               }}
-              className="tactile-press cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-strong bg-elevated px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent min-h-[36px]"
+              className="tactile-press cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-strong bg-elevated px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent min-h-[44px]"
             >
               {copiedJson ? (
                 <Check className="w-3.5 h-3.5 text-accent" aria-hidden="true" />

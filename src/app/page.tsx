@@ -1,4 +1,4 @@
-import App from '../App.tsx';
+import { HomeRouteClient } from '../ui/screens/HomeRouteClient.tsx';
 
 const rawBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const basePath =
@@ -7,7 +7,7 @@ const basePath =
 export default function HomePage() {
   return (
     <>
-      <App />
+      <HomeRouteClient />
       <noscript>
         <section aria-label="Uyir Veli Zero-JS Knowledge Summary">
           <h1>உயிர் வேலி (Uyir Veli)</h1>

@@ -189,7 +189,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             type="button"
             onClick={resetToBrowserLanguage}
-            className="tactile-press inline-flex items-center justify-center gap-1.5 rounded-lg border border-strong bg-secondary px-3 py-2 text-xs font-semibold text-ink-secondary hover:border-accent hover:text-accent whitespace-nowrap shrink-0 min-h-[38px]"
+            className="tactile-press cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-lg border border-strong bg-secondary px-3 py-2 text-xs font-semibold text-ink-secondary hover:border-accent hover:text-accent whitespace-nowrap shrink-0 min-h-[44px]"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t.settings.resetLanguage}</span>

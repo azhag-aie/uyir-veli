@@ -46,7 +46,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
           <p className="text-xs sm:text-sm font-semibold text-earth tracking-wide">
             {t.home.kicker}
           </p>
-          <h1 className="mt-2.5 text-2xl sm:text-4xl font-bold tracking-tight text-ink leading-snug">
+          <h1 className="mt-2.5 fluid-hero-title font-bold tracking-tight text-ink">
             {t.home.heroTitle}
           </h1>
           <p className="mt-4 text-sm sm:text-base text-ink-secondary leading-relaxed max-w-2xl">
@@ -84,7 +84,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
       </section>
 
       {/* Primary Action Grid: 5 Thinai Cards + Unknown Helper Card */}
-      <section className="mt-10" aria-labelledby="thinai-grid-heading">
+      <section className="cv-section mt-10" aria-labelledby="thinai-grid-heading">
         <div className="mb-6">
           <h2
             id="thinai-grid-heading"
@@ -97,7 +97,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {THINAI_ORDER.map((id) => {
             const meta = rules.thinais[id];
             return (

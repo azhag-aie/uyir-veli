@@ -246,7 +246,7 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
           <button
             type="button"
             onClick={onBackHome}
-            className="tactile-press cursor-pointer inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-accent min-h-[40px]"
+            className="tactile-press cursor-pointer inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-accent min-h-[44px] px-1"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>{t.wizard.backToHome}</span>
@@ -288,7 +288,7 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
             role="tab"
             aria-selected={step === 1}
             onClick={() => goToStep(1)}
-            className={`cursor-pointer px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap min-h-[36px] ${
+            className={`cursor-pointer px-3 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap min-h-[44px] ${
               step === 1
                 ? 'bg-accent text-white'
                 : 'text-ink-secondary hover:text-ink'
@@ -303,7 +303,7 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
             onPointerEnter={prefetchDashboard}
             onFocus={prefetchDashboard}
             onClick={() => goToStep(2)}
-            className={`cursor-pointer px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap min-h-[36px] ${
+            className={`cursor-pointer px-3 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap min-h-[44px] ${
               step === 2
                 ? 'bg-accent text-white'
                 : 'text-ink-secondary hover:text-ink'
@@ -330,7 +330,7 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
             <div
               role="radiogroup"
               aria-labelledby="soil-heading"
-              className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"
+              className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"
             >
               {SOIL_OPTIONS.map((soil) => {
                 const selected = value.soil === soil.id;
@@ -567,7 +567,7 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                     type="button"
                     aria-pressed={value.perimeter.unit === 'feet'}
                     onClick={() => handleUnitChange('feet')}
-                    className={`cursor-pointer px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[40px] ${
+                    className={`cursor-pointer px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[44px] ${
                       value.perimeter.unit === 'feet'
                         ? 'bg-elevated text-ink shadow-xs'
                         : 'text-ink-secondary hover:text-ink'
@@ -579,7 +579,7 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                     type="button"
                     aria-pressed={value.perimeter.unit === 'meters'}
                     onClick={() => handleUnitChange('meters')}
-                    className={`cursor-pointer px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[40px] ${
+                    className={`cursor-pointer px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[44px] ${
                       value.perimeter.unit === 'meters'
                         ? 'bg-elevated text-ink shadow-xs'
                         : 'text-ink-secondary hover:text-ink'
@@ -595,21 +595,21 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => applyPresetFeet(835)}
-                  className="tactile-press cursor-pointer rounded-lg border border-subtle bg-secondary px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent min-h-[36px]"
+                  className="tactile-press cursor-pointer rounded-lg border border-subtle bg-secondary px-3 py-2 text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent min-h-[44px]"
                 >
                   {t.wizard.preset1Acre}
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPresetFeet(1180)}
-                  className="tactile-press cursor-pointer rounded-lg border border-subtle bg-secondary px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent min-h-[36px]"
+                  className="tactile-press cursor-pointer rounded-lg border border-subtle bg-secondary px-3 py-2 text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent min-h-[44px]"
                 >
                   {t.wizard.preset2Acre}
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPresetFeet(1867)}
-                  className="tactile-press cursor-pointer rounded-lg border border-subtle bg-secondary px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent min-h-[36px]"
+                  className="tactile-press cursor-pointer rounded-lg border border-subtle bg-secondary px-3 py-2 text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent min-h-[44px]"
                 >
                   {t.wizard.preset5Acre}
                 </button>

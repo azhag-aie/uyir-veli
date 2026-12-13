@@ -14,9 +14,12 @@ export interface ModalProps {
   children: React.ReactNode;
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /**
- * Accessible dialog primitive supporting Escape dismissal, backdrop click,
- * body scroll locking, and focus restoration to the triggering element.
+ * Accessible dialog primitive supporting keyboard focus trapping, Escape dismissal,
+ * backdrop click, body scroll locking, and focus restoration to the triggering element.
  */
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
@@ -28,6 +31,7 @@ export const Modal: React.FC<ModalProps> = ({
   children,
 }) => {
   const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -47,6 +51,22 @@ export const Modal: React.FC<ModalProps> = ({
       if (event.key === 'Escape') {
         event.stopPropagation();
         onClose();
+        return;
+      }
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -70,13 +90,14 @@ export const Modal: React.FC<ModalProps> = ({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 sm:p-4 backdrop-blur-xs"
     >
       <div
-        className={`w-full ${maxWidthClass} rounded-2xl border border-subtle bg-elevated text-ink shadow-xl flex flex-col max-h-[85vh] overflow-hidden transition-colors duration-200`}
+        ref={dialogRef}
+        className={`w-full ${maxWidthClass} rounded-2xl border border-subtle bg-elevated text-ink shadow-xl flex flex-col max-h-[90dvh] overflow-hidden transition-colors duration-150`}
       >
-        <div className="flex items-center justify-between gap-4 border-b border-subtle px-5 py-4">
-          <h3 id={titleId} className="text-base font-bold text-ink">
+        <div className="flex items-center justify-between gap-3 border-b border-subtle px-4 sm:px-5 py-3.5">
+          <h3 id={titleId} className="text-base font-bold text-ink truncate">
             {title}
           </h3>
           <div className="flex items-center gap-2 shrink-0">
@@ -86,7 +107,7 @@ export const Modal: React.FC<ModalProps> = ({
               type="button"
               aria-label={closeLabel}
               onClick={onClose}
-              className="inline-flex items-center justify-center rounded-lg p-2 text-ink-muted hover:bg-secondary hover:text-ink transition-colors min-h-[36px] min-w-[36px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="tactile-press cursor-pointer inline-flex items-center justify-center rounded-lg p-2 text-ink-muted hover:bg-secondary hover:text-ink transition-colors min-h-[44px] min-w-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -97,8 +118,6 @@ export const Modal: React.FC<ModalProps> = ({
     </div>
   );
 
-  // Portal to <body> so modals escape any ancestor stacking context
-  // (e.g. the sticky header's backdrop-blur) and always cover the viewport.
   if (typeof document === 'undefined') return null;
   return createPortal(dialog, document.body);
 };

@@ -25,7 +25,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ t }) => {
         onClick={() => {
           void install();
         }}
-        className="tactile-press inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white hover:bg-brand-dark whitespace-nowrap shrink-0 min-h-[40px]"
+        className="tactile-press cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white hover:bg-brand-dark whitespace-nowrap shrink-0 min-h-[44px]"
       >
         <Download className="w-3.5 h-3.5" aria-hidden="true" />
         <span>{t.app.installApp}</span>
@@ -39,7 +39,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ t }) => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-strong bg-elevated px-3 py-2 text-xs font-medium text-ink hover:bg-secondary transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+          className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-strong bg-elevated px-3 py-2 text-xs font-medium text-ink hover:bg-secondary transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
           <span>{t.app.installIOS}</span>

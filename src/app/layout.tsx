@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { I18nProvider } from '../i18n/I18nContext.tsx';
+import { buildStaticSearchCorpus } from '../lib/book.ts';
 import { ThemeProvider } from '../theme/ThemeContext.tsx';
+import { AppShell } from '../ui/components/AppShell.tsx';
 import { SwRegister } from '../ui/components/SwRegister.tsx';
 import './globals.css';
-
-const GOOGLE_FONTS_URL =
-  'https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap';
 
 const rawBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const basePath =
@@ -170,6 +169,8 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const bookSearchItems = buildStaticSearchCorpus();
+
   return (
     <html lang="ta" suppressHydrationWarning>
       <head>
@@ -183,21 +184,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
         />
-        <link
-          id="uyir-google-fonts"
-          href={GOOGLE_FONTS_URL}
-          rel="stylesheet"
-          media="print"
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){var l=document.getElementById('uyir-google-fonts');if(l){if(l.sheet){l.media='all';}else{l.addEventListener('load',function(){l.media='all';});}}})();",
-          }}
-        />
-        <noscript>
-          <link href={GOOGLE_FONTS_URL} rel="stylesheet" />
-        </noscript>
         <link
           rel="alternate"
           type="text/markdown"
@@ -215,7 +201,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeProvider>
           <I18nProvider>
             <SwRegister />
-            {children}
+            <AppShell bookSearchItems={bookSearchItems}>{children}</AppShell>
           </I18nProvider>
         </ThemeProvider>
       </body>

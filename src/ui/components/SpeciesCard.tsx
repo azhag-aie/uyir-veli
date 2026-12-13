@@ -175,7 +175,7 @@ export const SpeciesCard: React.FC<SpeciesCardProps> = React.memo(({
           </dl>
 
           {/* Agronomic Warning Callout (All-around subtle hairline border) */}
-          <div className="rounded-lg border border-amber-300 bg-amber-50/90 p-3.5 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
+          <div className="rounded-lg border border-(--alert-warning-border) bg-(--alert-warning-bg) p-3.5 text-xs sm:text-sm text-(--alert-warning-text) flex items-start gap-2.5">
             <AlertTriangle
               className="w-4 h-4 text-turmeric shrink-0 mt-0.5"
               aria-hidden="true"

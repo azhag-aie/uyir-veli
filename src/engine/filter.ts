@@ -36,13 +36,3 @@ export function passesAgronomicFilters(
 
   return true;
 }
-
-/**
- * Returns only species that survive the user's soil and water conditions.
- */
-export function filterSurvivingPlants(
-  plants: PlantSpecies[],
-  input: Pick<UserInput, 'soil' | 'water'>
-): PlantSpecies[] {
-  return plants.filter((plant) => passesAgronomicFilters(plant, input));
-}

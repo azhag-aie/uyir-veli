@@ -67,6 +67,39 @@ function parseInline(text) {
   return nodes;
 }
 
+function inlineToPlainText(nodes) {
+  let out = '';
+  for (const node of nodes) {
+    if (typeof node === 'string') {
+      out += node;
+    } else if (node[0] === 'c') {
+      out += node[1];
+    } else if (node[0] === 'chap' || node[0] === 'b' || node[0] === 'i' || node[0] === 's') {
+      out += inlineToPlainText(node[node[0] === 'chap' ? 2 : 1]);
+    } else if (node[0] === 'a') {
+      out += inlineToPlainText(node[3]);
+    }
+  }
+  return out.trim();
+}
+
+function createSlugger() {
+  const seen = new Map();
+  return function slugify(text, fallbackIndex) {
+    const base = text
+      .toLowerCase()
+      .normalize('NFC')
+      .replace(/[^\p{L}\p{N}\p{M}\s-]+/gu, ' ')
+      .trim()
+      .replace(/\s+/g, '-')
+      .slice(0, 64);
+    const key = base || `section-${fallbackIndex}`;
+    const count = seen.get(key) ?? 0;
+    seen.set(key, count + 1);
+    return count === 0 ? key : `${key}-${count + 1}`;
+  };
+}
+
 function parseTableRow(row) {
   return row
     .trim()
@@ -112,9 +145,12 @@ function startsBlock(line) {
   );
 }
 
-function parseMarkdownToAst(markdown) {
+function parseMarkdownDocument(markdown) {
   const lines = markdown.replace(CRLF_RE, '\n').split('\n');
   const blocks = [];
+  const headings = [];
+  const plainParts = [];
+  const slugify = createSlugger();
   let i = 0;
 
   while (i < lines.length) {
@@ -164,7 +200,15 @@ function parseMarkdownToAst(markdown) {
 
     const heading = HEADING_RE.exec(line);
     if (heading) {
-      blocks.push(['h', heading[1].length, parseInline(heading[2])]);
+      const level = heading[1].length;
+      const inline = parseInline(heading[2]);
+      const text = inlineToPlainText(inline);
+      const id = slugify(text, headings.length + 1);
+      blocks.push(['h', level, inline, id]);
+      if (level >= 2 && level <= 3 && text) {
+        headings.push({ id, level, text });
+      }
+      if (text) plainParts.push(text);
       i += 1;
       continue;
     }
@@ -181,6 +225,10 @@ function parseMarkdownToAst(markdown) {
       }
       const header = parseTableRow(rows[0]).map(parseInline);
       const body = rows.slice(2).map((r) => parseTableRow(r).map(parseInline));
+      for (const cell of header) plainParts.push(inlineToPlainText(cell));
+      for (const row of body) {
+        for (const cell of row) plainParts.push(inlineToPlainText(cell));
+      }
       blocks.push(['tbl', header, body]);
       continue;
     }
@@ -194,6 +242,7 @@ function parseMarkdownToAst(markdown) {
       const paragraphs = quoteLines
         .filter((quoteLine) => quoteLine.length > 0)
         .map(parseInline);
+      for (const p of paragraphs) plainParts.push(inlineToPlainText(p));
       blocks.push(['q', paragraphs]);
       continue;
     }
@@ -208,6 +257,7 @@ function parseMarkdownToAst(markdown) {
           ordered: DIGIT_RE.test(item[2]),
           text: item[3],
         });
+        plainParts.push(item[3]);
         i += 1;
       }
       blocks.push(['list', buildListGroups(items)]);
@@ -222,11 +272,22 @@ function parseMarkdownToAst(markdown) {
       i += 1;
     }
     if (paragraph.length > 0) {
-      blocks.push(['p', parseInline(paragraph.join(' '))]);
+      const joined = paragraph.join(' ');
+      const inline = parseInline(joined);
+      plainParts.push(inlineToPlainText(inline));
+      blocks.push(['p', inline]);
     }
   }
 
-  return blocks;
+  const plainText = plainParts.join(' ').replace(/\s+/g, ' ').trim();
+  const wordCount = plainText ? plainText.split(' ').length : 0;
+  const readingMinutes = Math.max(1, Math.ceil(wordCount / 180));
+
+  return { blocks, headings, readingMinutes, wordCount, plainText };
 }
 
-module.exports = { isSafeHref, parseMarkdownToAst };
+function parseMarkdownToAst(markdown) {
+  return parseMarkdownDocument(markdown).blocks;
+}
+
+module.exports = { isSafeHref, parseMarkdownToAst, parseMarkdownDocument };

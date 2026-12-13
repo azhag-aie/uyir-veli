@@ -16,10 +16,24 @@ export type BookBlockNode =
   | ['svg', string]
   | ['pre', string]
   | ['hr']
-  | ['h', number, BookInlineNode[]]
+  | ['h', number, BookInlineNode[], string?]
   | ['tbl', BookInlineNode[][], BookInlineNode[][][]]
   | ['q', BookInlineNode[][]]
   | ['list', BookListGroup[]]
   | ['p', BookInlineNode[]];
 
 export type BookAst = BookBlockNode[];
+
+export interface BookHeading {
+  id: string;
+  level: number;
+  text: string;
+}
+
+export interface CompiledBookChapter {
+  blocks: BookAst;
+  headings: BookHeading[];
+  readingMinutes: number;
+  wordCount: number;
+  plainText: string;
+}

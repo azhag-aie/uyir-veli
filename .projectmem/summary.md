@@ -15,28 +15,29 @@ _Last updated: 2026-12-13_
 - New feature: feat: add SEO pipeline, rich metadata, and structured schema to Next.js app [scripts/generate-seo.mjs]
 - New feature: feat: add project memory summary documentation
 - New feature: feat: migrate project to Next.js and add Ainthinai bio-fencing knowledge base [scripts/generate-seo.mjs]
+- New feature: feat: add Next.js app with Ainthinai bio-fencing knowledge base and SEO pipeline [scripts/generate-seo.mjs]
 
 ## Key files
 - `Next.js`
-- `package.json`
 - `scripts/generate-seo.mjs`
+- `package.json`
 - `scripts/raw-md-loader.cjs`
-- `package-lock.json`
 - `next.config.ts`
-- `src/i18n/ta.json`
-- `src/ui/components/BrandLogo.tsx`
 - `src/app/layout.tsx`
-- `src/app/manifest.ts`
-- `src/app/page.tsx`
-- `src/app/sitemap.ts`
-- `src/app/robots.ts`
+- `package-lock.json`
 - `src/i18n/en.json`
+- `src/app/sitemap.ts`
+- `src/app/page.tsx`
+- `src/app/manifest.ts`
+- `src/i18n/ta.json`
+- `src/app/robots.ts`
+- `src/ui/components/BrandLogo.tsx`
+- `book/02-SANGAM-AND-ITTERI.md`
 - `book/01-THE-PROBLEM.md`
 - `book/03-AINTHINAI-ECOLOGY.md`
-- `AGENTS.md`
+- `book/05-CHALLENGES-AND-MITIGATION.md`
 - `book/00-INDEX-AND-PREFACE.md`
 - `book/04-LIVING-PHARMACY-AND-ECOSYSTEM.md`
-- `book/02-SANGAM-AND-ITTERI.md`
 
 ## Open questions
 - None logged yet.

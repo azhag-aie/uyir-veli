@@ -1,13 +1,19 @@
 'use client';
 
-import React from 'react';
-import { AlertTriangle } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import React, { useState } from 'react';
+import { AlertTriangle, Maximize2 } from 'lucide-react';
 import type { Dictionary } from '../../i18n/index.ts';
 import type {
   FenceLayer,
   Language,
   RecommendationResult,
 } from '../../types/index.ts';
+
+const DiagramLightbox = dynamic(
+  () => import('./DiagramLightbox.tsx').then((m) => m.DiagramLightbox),
+  { ssr: false }
+);
 
 interface CrossSectionDiagramProps {
   lang: Language;
@@ -24,32 +30,28 @@ export const CrossSectionDiagram: React.FC<CrossSectionDiagramProps> = React.mem
   activeLayer,
   onSelectLayer,
 }) => {
+  const [expanded, setExpanded] = useState(false);
+
   const tiers = [
     {
       key: 'Outer_Layer' as FenceLayer,
       tier: result.tiers.outer,
       heightLabel: t.diagram.outerHeight,
-      accentColor: '#A0522D',
-      bgTint: 'bg-[#A0522D]/6',
-      borderActive: 'border-[#A0522D] ring-1 ring-[#A0522D]',
+      borderActive: 'border-earth ring-1 ring-earth',
       num: '01',
     },
     {
       key: 'Core_Layer' as FenceLayer,
       tier: result.tiers.core,
       heightLabel: t.diagram.coreHeight,
-      accentColor: '#1B5E20',
-      bgTint: 'bg-[#1B5E20]/6',
-      borderActive: 'border-[#1B5E20] ring-1 ring-[#1B5E20]',
+      borderActive: 'border-accent ring-1 ring-accent',
       num: '02',
     },
     {
       key: 'Inner_Layer' as FenceLayer,
       tier: result.tiers.inner,
       heightLabel: t.diagram.innerHeight,
-      accentColor: '#B45309',
-      bgTint: 'bg-amber-50/70',
-      borderActive: 'border-[#B45309] ring-1 ring-[#B45309]',
+      borderActive: 'border-turmeric ring-1 ring-turmeric',
       num: '03',
     },
   ];
@@ -64,12 +66,326 @@ export const CrossSectionDiagram: React.FC<CrossSectionDiagramProps> = React.mem
     }
   };
 
+  const renderSvg = (minWidthClass: string) => (
+    <svg
+      viewBox="0 0 860 234"
+      role="img"
+      aria-label={t.dashboard.diagramTitle}
+      className={`w-full ${minWidthClass} h-auto`}
+    >
+      <title>{t.dashboard.diagramTitle}</title>
+      <desc>{t.dashboard.diagramSubtitle}</desc>
+      {/* Sky & Ground Baseline */}
+      <line
+        x1="16"
+        y1="176"
+        x2="844"
+        y2="176"
+        stroke="var(--diagram-muted)"
+        strokeWidth="2"
+      />
+      <rect
+        x="16"
+        y="177"
+        width="828"
+        height="44"
+        fill="var(--diagram-ground)"
+      />
+
+      {/* Direction Arrow at top */}
+      <line
+        x1="28"
+        y1="22"
+        x2="824"
+        y2="22"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+        strokeDasharray="4 4"
+      />
+      <text x="28" y="16" fontSize="11" fill="var(--diagram-muted)" fontWeight="600">
+        {t.dashboard.outsideLabel}
+      </text>
+      <text
+        x="832"
+        y="16"
+        fontSize="11"
+        fill="var(--accent-primary)"
+        fontWeight="700"
+        textAnchor="end"
+      >
+        {t.dashboard.cropFieldLabel}
+      </text>
+
+      {/* Zone 1: Outer Defense Layer */}
+      <g
+        role="button"
+        tabIndex={0}
+        aria-label={lang === 'ta' ? result.tiers.outer.title_ta : result.tiers.outer.title_en}
+        onClick={() => onSelectLayer('Outer_Layer')}
+        onKeyDown={(e) => handleSvgKeyDown(e, 'Outer_Layer')}
+        className="cursor-pointer focus:outline-none"
+      >
+        <rect
+          x="44"
+          y="34"
+          width="196"
+          height="142"
+          rx="8"
+          fill="var(--earth-primary)"
+          fillOpacity={activeLayer === 'Outer_Layer' ? '0.16' : '0.07'}
+          stroke="var(--earth-primary)"
+          strokeOpacity="0.45"
+          strokeDasharray="3 3"
+        />
+        <path
+          d="M92 176L76 130L96 154L104 114L114 152L134 126L118 176Z"
+          fill="var(--earth-primary)"
+          fillOpacity="0.28"
+          stroke="var(--earth-primary)"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M150 176C145 148 156 122 178 122C200 122 212 148 206 176Z"
+          fill="var(--accent-primary)"
+          fillOpacity="0.22"
+          stroke="var(--accent-primary)"
+          strokeWidth="2"
+        />
+        <path
+          d="M164 138L158 130M182 128L184 118M198 140L206 134"
+          stroke="var(--earth-primary)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <text
+          x="142"
+          y="54"
+          fontSize="12"
+          fontWeight="700"
+          fill="var(--earth-primary)"
+          textAnchor="middle"
+        >
+          1. {t.diagram.outerShort}
+        </text>
+        <text
+          x="142"
+          y="204"
+          fontSize="11"
+          fill="var(--diagram-ink)"
+          fontWeight="500"
+          textAnchor="middle"
+        >
+          {result.tiers.outer.recommendations[0]
+            ? lang === 'ta'
+              ? result.tiers.outer.recommendations[0].plant.tamil_name
+              : result.tiers.outer.recommendations[0].plant.english_name.split('/')[0].trim()
+            : t.diagram.raisedBund}
+        </text>
+      </g>
+
+      {/* Zone 2: Core Structural Layer */}
+      <g
+        role="button"
+        tabIndex={0}
+        aria-label={lang === 'ta' ? result.tiers.core.title_ta : result.tiers.core.title_en}
+        onClick={() => onSelectLayer('Core_Layer')}
+        onKeyDown={(e) => handleSvgKeyDown(e, 'Core_Layer')}
+        className="cursor-pointer focus:outline-none"
+      >
+        <rect
+          x="258"
+          y="34"
+          width="210"
+          height="142"
+          rx="8"
+          fill="var(--accent-primary)"
+          fillOpacity={activeLayer === 'Core_Layer' ? '0.16' : '0.07'}
+          stroke="var(--accent-primary)"
+          strokeOpacity="0.45"
+          strokeDasharray="3 3"
+        />
+        <path
+          d="M362 176V96M362 128L334 106M362 120L392 100"
+          stroke="var(--diagram-muted)"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        <ellipse
+          cx="362"
+          cy="86"
+          rx="58"
+          ry="34"
+          fill="var(--accent-primary)"
+          fillOpacity="0.22"
+          stroke="var(--accent-primary)"
+          strokeWidth="2"
+        />
+        <circle
+          cx="326"
+          cy="94"
+          r="22"
+          fill="var(--accent-primary)"
+          fillOpacity="0.16"
+          stroke="var(--accent-primary)"
+          strokeWidth="1.5"
+        />
+        <circle
+          cx="398"
+          cy="94"
+          r="22"
+          fill="var(--accent-primary)"
+          fillOpacity="0.16"
+          stroke="var(--accent-primary)"
+          strokeWidth="1.5"
+        />
+        <text
+          x="363"
+          y="50"
+          fontSize="12"
+          fontWeight="700"
+          fill="var(--accent-primary)"
+          textAnchor="middle"
+        >
+          2. {t.diagram.coreShort}
+        </text>
+        <text
+          x="363"
+          y="204"
+          fontSize="11"
+          fill="var(--diagram-ink)"
+          fontWeight="500"
+          textAnchor="middle"
+        >
+          {result.tiers.core.recommendations[0]
+            ? lang === 'ta'
+              ? result.tiers.core.recommendations[0].plant.tamil_name
+              : result.tiers.core.recommendations[0].plant.english_name.split('/')[0].trim()
+            : t.diagram.bundPrep}
+        </text>
+      </g>
+
+      {/* Zone 3: Inner Functional Layer */}
+      <g
+        role="button"
+        tabIndex={0}
+        aria-label={lang === 'ta' ? result.tiers.inner.title_ta : result.tiers.inner.title_en}
+        onClick={() => onSelectLayer('Inner_Layer')}
+        onKeyDown={(e) => handleSvgKeyDown(e, 'Inner_Layer')}
+        className="cursor-pointer focus:outline-none"
+      >
+        <rect
+          x="486"
+          y="34"
+          width="166"
+          height="142"
+          rx="8"
+          fill="var(--turmeric-primary)"
+          fillOpacity={activeLayer === 'Inner_Layer' ? '0.16' : '0.07'}
+          stroke="var(--turmeric-primary)"
+          strokeOpacity="0.45"
+          strokeDasharray="3 3"
+        />
+        <path
+          d="M520 176C516 150 528 134 546 134C564 134 576 150 572 176Z"
+          fill="var(--accent-primary)"
+          fillOpacity="0.22"
+          stroke="var(--accent-primary)"
+          strokeWidth="2"
+        />
+        <path
+          d="M584 176C580 154 590 140 606 140C622 140 632 154 628 176Z"
+          fill="var(--turmeric-primary)"
+          fillOpacity="0.22"
+          stroke="var(--turmeric-primary)"
+          strokeWidth="2"
+        />
+        <circle cx="542" cy="144" r="3" fill="var(--turmeric-primary)" />
+        <circle cx="556" cy="150" r="3" fill="var(--turmeric-primary)" />
+        <circle cx="606" cy="150" r="3" fill="var(--accent-primary)" />
+        <text
+          x="569"
+          y="54"
+          fontSize="12"
+          fontWeight="700"
+          fill="var(--turmeric-strong)"
+          textAnchor="middle"
+        >
+          3. {t.diagram.innerShort}
+        </text>
+        <text
+          x="569"
+          y="204"
+          fontSize="11"
+          fill="var(--diagram-ink)"
+          fontWeight="500"
+          textAnchor="middle"
+        >
+          {result.tiers.inner.recommendations[0]
+            ? lang === 'ta'
+              ? result.tiers.inner.recommendations[0].plant.tamil_name
+              : result.tiers.inner.recommendations[0].plant.english_name.split('/')[0].trim()
+            : t.diagram.raisedBund}
+        </text>
+      </g>
+
+      {/* Buffer Trench & Main Crop Field */}
+      <g>
+        <path
+          d="M670 176L677 188H695L702 176"
+          fill="var(--border-subtle)"
+          stroke="var(--diagram-muted)"
+          strokeWidth="1.75"
+        />
+        <text
+          x="686"
+          y="164"
+          fontSize="10"
+          fill="var(--diagram-muted)"
+          textAnchor="middle"
+        >
+          {t.diagram.trench}
+        </text>
+
+        {[736, 764, 792, 820].map((cx) => (
+          <g key={cx}>
+            <path
+              d={`M${cx} 176V138M${cx} 154L${cx - 8} 144M${cx} 150L${cx + 8} 140`}
+              stroke="var(--accent-primary)"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </g>
+        ))}
+        <text
+          x="778"
+          y="122"
+          fontSize="11"
+          fontWeight="600"
+          fill="var(--accent-primary)"
+          textAnchor="middle"
+        >
+          {t.diagram.mainCrop}
+        </text>
+        <text
+          x="756"
+          y="208"
+          fontSize="10.5"
+          fill="var(--diagram-ink)"
+          textAnchor="middle"
+        >
+          {t.dashboard.bufferLabel}
+        </text>
+      </g>
+    </svg>
+  );
+
   return (
     <section
       aria-labelledby="cross-section-heading"
-      className="rounded-2xl border border-subtle bg-elevated p-5 sm:p-6 transition-colors duration-200"
+      className="rounded-2xl border border-subtle bg-elevated p-4 sm:p-6 transition-colors duration-150"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h2
             id="cross-section-heading"
@@ -81,8 +397,19 @@ export const CrossSectionDiagram: React.FC<CrossSectionDiagramProps> = React.mem
             {t.dashboard.diagramSubtitle}
           </p>
         </div>
-        <div className="text-xs text-ink-muted whitespace-nowrap">
-          {t.dashboard.outsideLabel} → {t.dashboard.cropFieldLabel}
+        <div className="flex items-center justify-between sm:justify-end gap-3">
+          <span className="text-xs text-ink-muted whitespace-nowrap">
+            {t.dashboard.outsideLabel} → {t.dashboard.cropFieldLabel}
+          </span>
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            aria-label={`${t.book.expandDiagram}: ${t.dashboard.diagramTitle}`}
+            className="tactile-press cursor-pointer inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-subtle bg-secondary px-3 py-2 text-xs font-semibold text-ink hover:border-accent hover:text-accent shrink-0"
+          >
+            <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t.book.expandDiagram}</span>
+          </button>
         </div>
       </div>
 
@@ -91,318 +418,19 @@ export const CrossSectionDiagram: React.FC<CrossSectionDiagramProps> = React.mem
       </p>
 
       {/* Architectural SVG Elevation Transect */}
-      <div className="mt-2 sm:mt-5 overflow-x-auto rounded-xl border border-subtle bg-secondary p-3 sm:p-4">
-        <svg
-          viewBox="0 0 860 234"
-          role="img"
-          aria-label={t.dashboard.diagramTitle}
-          className="w-full min-w-[600px] h-auto"
-        >
-          <title>{t.dashboard.diagramTitle}</title>
-          <desc>{t.dashboard.diagramSubtitle}</desc>
-          {/* Sky & Ground Baseline */}
-          <line
-            x1="16"
-            y1="176"
-            x2="844"
-            y2="176"
-            stroke="#78716C"
-            strokeWidth="2"
-          />
-          <rect x="16" y="177" width="828" height="44" fill="#E7E5E4" fillOpacity="0.55" />
-
-          {/* Direction Arrow at top */}
-          <line
-            x1="28"
-            y1="22"
-            x2="824"
-            y2="22"
-            stroke="#D6D3D1"
-            strokeWidth="1.5"
-            strokeDasharray="4 4"
-          />
-          <text x="28" y="16" fontSize="11" fill="#57534E" fontWeight="600">
-            {t.dashboard.outsideLabel}
-          </text>
-          <text
-            x="832"
-            y="16"
-            fontSize="11"
-            fill="#1B5E20"
-            fontWeight="700"
-            textAnchor="end"
-          >
-            {t.dashboard.cropFieldLabel}
-          </text>
-
-          {/* Zone 1: Outer Defense Layer (Thorny / Agave / Bamboo Hedge) */}
-          <g
-            role="button"
-            tabIndex={0}
-            aria-label={lang === 'ta' ? result.tiers.outer.title_ta : result.tiers.outer.title_en}
-            onClick={() => onSelectLayer('Outer_Layer')}
-            onKeyDown={(e) => handleSvgKeyDown(e, 'Outer_Layer')}
-            className="cursor-pointer focus:outline-none"
-          >
-            <rect
-              x="44"
-              y="34"
-              width="196"
-              height="142"
-              rx="8"
-              fill="#A0522D"
-              fillOpacity={activeLayer === 'Outer_Layer' ? '0.12' : '0.05'}
-              stroke="#A0522D"
-              strokeOpacity="0.35"
-              strokeDasharray="3 3"
-            />
-            {/* Agave / Thorny Scrub silhouettes */}
-            <path
-              d="M92 176L76 130L96 154L104 114L114 152L134 126L118 176Z"
-              fill="#A0522D"
-              fillOpacity="0.28"
-              stroke="#A0522D"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M150 176C145 148 156 122 178 122C200 122 212 148 206 176Z"
-              fill="#1B5E20"
-              fillOpacity="0.22"
-              stroke="#1B5E20"
-              strokeWidth="2"
-            />
-            <path
-              d="M164 138L158 130M182 128L184 118M198 140L206 134"
-              stroke="#A0522D"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <text
-              x="142"
-              y="54"
-              fontSize="12"
-              fontWeight="700"
-              fill="#7C2D12"
-              textAnchor="middle"
-            >
-              1. {t.diagram.outerShort}
-            </text>
-            <text
-              x="142"
-              y="204"
-              fontSize="11"
-              fill="#44403C"
-              fontWeight="500"
-              textAnchor="middle"
-            >
-              {result.tiers.outer.recommendations[0]
-                ? lang === 'ta'
-                  ? result.tiers.outer.recommendations[0].plant.tamil_name
-                  : result.tiers.outer.recommendations[0].plant.english_name.split('/')[0].trim()
-                : t.diagram.raisedBund}
-            </text>
-          </g>
-
-          {/* Zone 2: Core Structural Layer (Tall Windbreak Trees) */}
-          <g
-            role="button"
-            tabIndex={0}
-            aria-label={lang === 'ta' ? result.tiers.core.title_ta : result.tiers.core.title_en}
-            onClick={() => onSelectLayer('Core_Layer')}
-            onKeyDown={(e) => handleSvgKeyDown(e, 'Core_Layer')}
-            className="cursor-pointer focus:outline-none"
-          >
-            <rect
-              x="258"
-              y="34"
-              width="210"
-              height="142"
-              rx="8"
-              fill="#1B5E20"
-              fillOpacity={activeLayer === 'Core_Layer' ? '0.12' : '0.05'}
-              stroke="#1B5E20"
-              strokeOpacity="0.35"
-              strokeDasharray="3 3"
-            />
-            {/* Tall Tree Trunk & Canopy */}
-            <path
-              d="M362 176V96M362 128L334 106M362 120L392 100"
-              stroke="#57534E"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-            <ellipse
-              cx="362"
-              cy="86"
-              rx="58"
-              ry="34"
-              fill="#1B5E20"
-              fillOpacity="0.22"
-              stroke="#1B5E20"
-              strokeWidth="2"
-            />
-            <circle
-              cx="326"
-              cy="94"
-              r="22"
-              fill="#1B5E20"
-              fillOpacity="0.16"
-              stroke="#1B5E20"
-              strokeWidth="1.5"
-            />
-            <circle
-              cx="398"
-              cy="94"
-              r="22"
-              fill="#1B5E20"
-              fillOpacity="0.16"
-              stroke="#1B5E20"
-              strokeWidth="1.5"
-            />
-            <text
-              x="363"
-              y="50"
-              fontSize="12"
-              fontWeight="700"
-              fill="#14532D"
-              textAnchor="middle"
-            >
-              2. {t.diagram.coreShort}
-            </text>
-            <text
-              x="363"
-              y="204"
-              fontSize="11"
-              fill="#44403C"
-              fontWeight="500"
-              textAnchor="middle"
-            >
-              {result.tiers.core.recommendations[0]
-                ? lang === 'ta'
-                  ? result.tiers.core.recommendations[0].plant.tamil_name
-                  : result.tiers.core.recommendations[0].plant.english_name.split('/')[0].trim()
-                : t.diagram.bundPrep}
-            </text>
-          </g>
-
-          {/* Zone 3: Inner Functional Layer (Pest Repellent / Fodder / Herbs) */}
-          <g
-            role="button"
-            tabIndex={0}
-            aria-label={lang === 'ta' ? result.tiers.inner.title_ta : result.tiers.inner.title_en}
-            onClick={() => onSelectLayer('Inner_Layer')}
-            onKeyDown={(e) => handleSvgKeyDown(e, 'Inner_Layer')}
-            className="cursor-pointer focus:outline-none"
-          >
-            <rect
-              x="486"
-              y="34"
-              width="166"
-              height="142"
-              rx="8"
-              fill="#B45309"
-              fillOpacity={activeLayer === 'Inner_Layer' ? '0.12' : '0.05'}
-              stroke="#B45309"
-              strokeOpacity="0.35"
-              strokeDasharray="3 3"
-            />
-            {/* Compact Shrubs & Medicinal Herbs */}
-            <path
-              d="M520 176C516 150 528 134 546 134C564 134 576 150 572 176Z"
-              fill="#1B5E20"
-              fillOpacity="0.22"
-              stroke="#1B5E20"
-              strokeWidth="2"
-            />
-            <path
-              d="M584 176C580 154 590 140 606 140C622 140 632 154 628 176Z"
-              fill="#B45309"
-              fillOpacity="0.2"
-              stroke="#B45309"
-              strokeWidth="2"
-            />
-            <circle cx="542" cy="144" r="3" fill="#B45309" />
-            <circle cx="556" cy="150" r="3" fill="#B45309" />
-            <circle cx="606" cy="150" r="3" fill="#1B5E20" />
-            <text
-              x="569"
-              y="54"
-              fontSize="12"
-              fontWeight="700"
-              fill="#92400E"
-              textAnchor="middle"
-            >
-              3. {t.diagram.innerShort}
-            </text>
-            <text
-              x="569"
-              y="204"
-              fontSize="11"
-              fill="#44403C"
-              fontWeight="500"
-              textAnchor="middle"
-            >
-              {result.tiers.inner.recommendations[0]
-                ? lang === 'ta'
-                  ? result.tiers.inner.recommendations[0].plant.tamil_name
-                  : result.tiers.inner.recommendations[0].plant.english_name.split('/')[0].trim()
-                : t.diagram.raisedBund}
-            </text>
-          </g>
-
-          {/* Buffer Trench & Main Crop Field */}
-          <g>
-            {/* Root-pruning trench cleanly above footer text */}
-            <path
-              d="M670 176L677 188H695L702 176"
-              fill="#D6D3D1"
-              stroke="#78716C"
-              strokeWidth="1.75"
-            />
-            <text
-              x="686"
-              y="164"
-              fontSize="10"
-              fill="#57534E"
-              textAnchor="middle"
-            >
-              {t.diagram.trench}
-            </text>
-
-            {/* Main Crop Stalks */}
-            {[736, 764, 792, 820].map((cx) => (
-              <g key={cx}>
-                <path
-                  d={`M${cx} 176V138M${cx} 154L${cx - 8} 144M${cx} 150L${cx + 8} 140`}
-                  stroke="#1B5E20"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </g>
-            ))}
-            <text
-              x="778"
-              y="122"
-              fontSize="11"
-              fontWeight="600"
-              fill="#1B5E20"
-              textAnchor="middle"
-            >
-              {t.diagram.mainCrop}
-            </text>
-            <text
-              x="756"
-              y="208"
-              fontSize="10.5"
-              fill="#44403C"
-              textAnchor="middle"
-            >
-              {t.dashboard.bufferLabel}
-            </text>
-          </g>
-        </svg>
+      <div className="table-scroll-wrap mt-2 sm:mt-5 rounded-xl border border-subtle bg-(--diagram-surface) p-3 sm:p-4">
+        {renderSvg('min-w-[600px]')}
       </div>
+
+      {expanded && (
+        <DiagramLightbox
+          isOpen={expanded}
+          onClose={() => setExpanded(false)}
+          title={t.dashboard.diagramTitle}
+        >
+          {renderSvg('min-w-[760px]')}
+        </DiagramLightbox>
+      )}
 
       {/* Interactive 3-Tier Summary Selector Buttons */}
       <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3.5">
