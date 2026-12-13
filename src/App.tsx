@@ -2,15 +2,18 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import plantsData from '../data/plants.json';
 import rulesData from '../data/rules.json';
+import {
+  CANONICAL_SPECIES_COUNT,
+  getCachedPlants,
+  loadPlants,
+} from './data/plantsLoader.ts';
 import { generateBioFencePlan } from './engine/recommend.ts';
 import { useOnlineStatus } from './hooks/useOnlineStatus.ts';
 import { usePWAInstall } from './hooks/usePWAInstall.ts';
 import { useI18n } from './i18n/I18nContext.tsx';
 import type {
   PerimeterUnit,
-  PlantSpecies,
   RecommendationResult,
   RulesConfig,
   SecondaryBenefit,
@@ -22,6 +25,8 @@ import type {
 } from './types/index.ts';
 import { Header, type AppScreen } from './ui/components/Header.tsx';
 import { HomeScreen } from './ui/screens/HomeScreen.tsx';
+import { scheduleIdleWork } from './utils/idleSchedule.ts';
+import { prefetchWizard } from './utils/prefetch.ts';
 
 const WizardScreen = dynamic(
   () => import('./ui/screens/WizardScreen.tsx').then((m) => m.WizardScreen),
@@ -41,7 +46,6 @@ const PrintReport = dynamic(
   { ssr: false }
 );
 
-const CANONICAL_PLANTS = plantsData as PlantSpecies[];
 const CANONICAL_RULES = rulesData as RulesConfig;
 
 const DEFAULT_INPUT: UserInput = {
@@ -209,31 +213,31 @@ export default function App() {
   hasPlanRef.current = !!plan;
 
   useEffect(() => {
+    let cancelled = false;
     const sharedUrlInput = parseSharedInputFromUrl();
     const isAutostart =
       new URLSearchParams(window.location.search).get('autostart') === '1';
 
-    let initialScreen: AppScreen = 'home';
-    if (sharedUrlInput) {
-      setUserInput(sharedUrlInput);
-      setPlan(
-        generateBioFencePlan(sharedUrlInput, CANONICAL_PLANTS, CANONICAL_RULES)
-      );
-      initialScreen = 'dashboard';
-      setScreen('dashboard');
-    } else if (isAutostart) {
-      setUserInput(DEFAULT_INPUT);
-      setPlan(
-        generateBioFencePlan(DEFAULT_INPUT, CANONICAL_PLANTS, CANONICAL_RULES)
-      );
-      initialScreen = 'dashboard';
-      setScreen('dashboard');
+    if (sharedUrlInput || isAutostart) {
+      const bootInput = sharedUrlInput ?? DEFAULT_INPUT;
+      setUserInput(bootInput);
+      void loadPlants().then((plants) => {
+        if (cancelled) return;
+        setPlan(generateBioFencePlan(bootInput, plants, CANONICAL_RULES));
+        setScreen('dashboard');
+        window.history.replaceState({ screen: 'dashboard' }, '');
+      });
     } else {
       setUserInput(loadSavedInput());
+      window.history.replaceState({ screen: 'home' }, '');
     }
 
     setHydrated(true);
-    window.history.replaceState({ screen: initialScreen }, '');
+
+    const cancelIdlePrefetch =
+      !sharedUrlInput && !isAutostart
+        ? scheduleIdleWork(prefetchWizard, 1500)
+        : () => {};
 
     const handlePopState = (event: PopStateEvent) => {
       const target = (event.state as { screen?: AppScreen } | null)?.screen;
@@ -249,7 +253,11 @@ export default function App() {
     };
 
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    return () => {
+      cancelled = true;
+      cancelIdlePrefetch();
+      window.removeEventListener('popstate', handlePopState);
+    };
   }, []);
 
   useEffect(() => {
@@ -298,13 +306,27 @@ export default function App() {
   userInputRef.current = userInput;
 
   const handleGeneratePlan = useCallback(() => {
-    const generated = generateBioFencePlan(
-      userInputRef.current,
-      CANONICAL_PLANTS,
-      CANONICAL_RULES
-    );
-    setPlan(generated);
-    navigateWithHistory('dashboard');
+    const cachedPlants = getCachedPlants();
+    if (cachedPlants) {
+      const generated = generateBioFencePlan(
+        userInputRef.current,
+        cachedPlants,
+        CANONICAL_RULES
+      );
+      setPlan(generated);
+      navigateWithHistory('dashboard');
+      return;
+    }
+
+    void loadPlants().then((plants) => {
+      const generated = generateBioFencePlan(
+        userInputRef.current,
+        plants,
+        CANONICAL_RULES
+      );
+      setPlan(generated);
+      navigateWithHistory('dashboard');
+    });
   }, [navigateWithHistory]);
 
   const handleStartOver = useCallback(() => {
@@ -402,7 +424,7 @@ export default function App() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-muted">
           <span>
             {t.app.title} ({t.app.subtitle}) ·{' '}
-            {format(t.app.speciesFooter, { count: CANONICAL_PLANTS.length })}
+            {format(t.app.speciesFooter, { count: CANONICAL_SPECIES_COUNT })}
           </span>
           <span>MIT License · Botanical Dataset CC BY-SA 4.0</span>
         </div>

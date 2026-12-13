@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { fileURLToPath } from 'node:url';
 
 const rawBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const basePath =
@@ -21,7 +22,7 @@ const nextConfig: NextConfig = {
   webpack(config) {
     config.module.rules.push({
       test: /\.md$/,
-      type: 'asset/source',
+      use: [fileURLToPath(new URL('./scripts/raw-md-loader.cjs', import.meta.url))],
     });
     return config;
   },

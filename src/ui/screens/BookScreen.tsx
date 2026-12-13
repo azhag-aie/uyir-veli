@@ -10,6 +10,13 @@ import {
 } from 'lucide-react';
 import type { Dictionary } from '../../i18n/index.ts';
 import type { Language } from '../../types/index.ts';
+import type {
+  BookAst,
+  BookBlockNode,
+  BookInlineNode,
+  BookListGroup,
+} from '../../types/bookAst.ts';
+import { scheduleIdleWork } from '../../utils/idleSchedule.ts';
 import { BookTopicIllustration } from '../components/BookTopicIllustration.tsx';
 
 interface ChapterMeta {
@@ -61,8 +68,8 @@ const CHAPTERS: ChapterMeta[] = [
   },
 ];
 
-// Each chapter is a separate raw-markdown chunk, loaded only when opened.
-const CHAPTER_LOADERS: Record<string, () => Promise<string>> = {
+// Each chapter is a precompiled AST chunk, loaded only when opened or prefetched.
+const CHAPTER_LOADERS: Record<string, () => Promise<BookAst>> = {
   '00-INDEX-AND-PREFACE.md': () =>
     import('../../../book/00-INDEX-AND-PREFACE.md').then((m) => m.default),
   '01-THE-PROBLEM.md': () =>
@@ -81,9 +88,46 @@ const CHAPTER_LOADERS: Record<string, () => Promise<string>> = {
     import('../../../book/07-CONCLUSION.md').then((m) => m.default),
 };
 
+const CHAPTER_AST_CACHE = new Map<string, BookAst>();
+const CHAPTER_INFLIGHT = new Map<string, Promise<BookAst>>();
+
+function loadChapterAst(file: string): Promise<BookAst> {
+  const cached = CHAPTER_AST_CACHE.get(file);
+  if (cached) return Promise.resolve(cached);
+
+  const existing = CHAPTER_INFLIGHT.get(file);
+  if (existing) return existing;
+
+  const loader = CHAPTER_LOADERS[file];
+  if (!loader) {
+    return Promise.reject(new Error(`Unknown chapter: ${file}`));
+  }
+
+  const promise = loader()
+    .then((ast) => {
+      CHAPTER_AST_CACHE.set(file, ast);
+      CHAPTER_INFLIGHT.delete(file);
+      return ast;
+    })
+    .catch((err) => {
+      CHAPTER_INFLIGHT.delete(file);
+      throw err;
+    });
+
+  CHAPTER_INFLIGHT.set(file, promise);
+  return promise;
+}
+
+function prefetchChapterByIndex(index: number): void {
+  const chapter = CHAPTERS[index];
+  if (!chapter || CHAPTER_AST_CACHE.has(chapter.file)) return;
+  loadChapterAst(chapter.file).catch(() => {
+    // Ignore speculative prefetch failures; active load handles retry UI
+  });
+}
+
 /* ------------------------------------------------------------------ */
-/* Lightweight markdown renderer (headings, quotes, lists, tables,     */
-/* emphasis, inline code and links) — no runtime dependency needed.    */
+/* Precompiled AST renderer — zero runtime markdown/regex parsing.    */
 /* ------------------------------------------------------------------ */
 
 interface MarkdownContext {
@@ -91,37 +135,15 @@ interface MarkdownContext {
   onSelectChapter: (index: number) => void;
 }
 
-interface RawListItem {
-  indent: number;
-  ordered: boolean;
-  text: string;
-}
-
 const rawBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const BOOK_BASE_PATH =
   rawBasePath && rawBasePath !== '/' ? rawBasePath.replace(/\/+$/, '') : '';
-const IMAGE_LINE_RE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
 
 const CHAPTER_INDEX_BY_FILE = new Map<string, number>(
   CHAPTERS.map((chapter, index) => [chapter.file, index])
 );
 
-const INLINE_BASE_RE =
-  /(\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|_[^_\n]+_|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
-const LINK_RE = /^\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)$/;
-const EXTERNAL_HREF_RE = /^https?:\/\//i;
 const SAFE_HREF_RE = /^(https?:|mailto:)/i;
-const CRLF_RE = /\r\n?/g;
-const STARTS_BLOCK_A_RE = /^(#{1,6}\s|>|\||```)/;
-const STARTS_BLOCK_B_RE = /^([-*+]|\d+\.)\s/;
-const HR_RE = /^(-{3,}|\*{3,}|_{3,})$/;
-const HEADING_RE = /^(#{1,6})\s+(.*)$/;
-const TABLE_SEP_RE = /^\|?\s*:?-{3,}/;
-const QUOTE_PREFIX_RE = /^>\s?/;
-const LIST_LINE_RE = /^\s*([-*+]|\d+\.)\s+/;
-const LIST_CAPTURE_RE = /^(\s*)([-*+]|\d+\.)\s+(.*)$/;
-const TAB_RE = /\t/g;
-const DIGIT_RE = /\d/;
 
 export function isSafeHref(href: string): boolean {
   const trimmed = href.trim();
@@ -129,258 +151,199 @@ export function isSafeHref(href: string): boolean {
   return SAFE_HREF_RE.test(trimmed);
 }
 
-function renderInline(
-  text: string,
+function renderInlineAst(
+  nodes: BookInlineNode[],
   keyPrefix: string,
   ctx: MarkdownContext
 ): React.ReactNode[] {
-  const nodes: React.ReactNode[] = [];
-  // Clone precompiled RegExp per call so recursive calls keep independent lastIndex.
-  const pattern = new RegExp(INLINE_BASE_RE);
-  let lastIndex = 0;
-  let index = 0;
-  let match: RegExpExecArray | null;
+  return nodes.map((node, index) => {
+    if (typeof node === 'string') return node;
+    const key = `${keyPrefix}-i${index}`;
+    const tag = node[0];
 
-  while ((match = pattern.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      nodes.push(text.slice(lastIndex, match.index));
-    }
-    const token = match[0];
-    const key = `${keyPrefix}-i${index++}`;
-
-    if (token.startsWith('**') || token.startsWith('__')) {
-      nodes.push(
+    if (tag === 'b') {
+      return (
         <strong key={key} className="font-bold text-ink">
-          {renderInline(token.slice(2, -2), key, ctx)}
+          {renderInlineAst(node[1], key, ctx)}
         </strong>
       );
-    } else if (token.startsWith('`')) {
-      nodes.push(
+    }
+    if (tag === 'i') {
+      return (
+        <em key={key} className="italic text-ink-secondary">
+          {renderInlineAst(node[1], key, ctx)}
+        </em>
+      );
+    }
+    if (tag === 'c') {
+      return (
         <code
           key={key}
           className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[0.85em] text-earth"
         >
-          {token.slice(1, -1)}
+          {node[1]}
         </code>
       );
-    } else if (token.startsWith('[')) {
-      const link = LINK_RE.exec(token);
-      if (link) {
-        const [, label, href] = link;
-        const chapterIndex = href.endsWith('.md')
-          ? ctx.chapterIndexForFile(href)
-          : undefined;
-        const labelNode = renderInline(label, key, ctx);
-        if (chapterIndex !== undefined) {
-          nodes.push(
-            <button
-              key={key}
-              type="button"
-              onClick={() => ctx.onSelectChapter(chapterIndex)}
-              className="cursor-pointer font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
-            >
-              {labelNode}
-            </button>
-          );
-        } else if (isSafeHref(href)) {
-          const external = EXTERNAL_HREF_RE.test(href.trim());
-          nodes.push(
-            <a
-              key={key}
-              href={href.trim()}
-              target={external ? '_blank' : undefined}
-              rel={external ? 'noopener noreferrer' : undefined}
-              className="font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
-            >
-              {labelNode}
-            </a>
-          );
-        } else {
-          nodes.push(
-            <span key={key} className="text-ink-muted">
-              {labelNode}
-            </span>
-          );
-        }
-      } else {
-        nodes.push(token);
+    }
+    if (tag === 'chap') {
+      const [, href, labelNodes] = node;
+      const chapterIndex = ctx.chapterIndexForFile(href);
+      const labelNode = renderInlineAst(labelNodes, key, ctx);
+      if (chapterIndex !== undefined) {
+        return (
+          <button
+            key={key}
+            type="button"
+            onPointerEnter={() => prefetchChapterByIndex(chapterIndex)}
+            onFocus={() => prefetchChapterByIndex(chapterIndex)}
+            onClick={() => ctx.onSelectChapter(chapterIndex)}
+            className="cursor-pointer font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+          >
+            {labelNode}
+          </button>
+        );
       }
-    } else {
-      nodes.push(
-        <em key={key} className="italic text-ink-secondary">
-          {renderInline(token.slice(1, -1), key, ctx)}
-        </em>
+      if (isSafeHref(href)) {
+        const trimmed = href.trim();
+        const external = /^https?:\/\//i.test(trimmed);
+        return (
+          <a
+            key={key}
+            href={trimmed}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            className="font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+          >
+            {labelNode}
+          </a>
+        );
+      }
+      return (
+        <span key={key} className="text-ink-muted">
+          {labelNode}
+        </span>
       );
     }
-
-    lastIndex = pattern.lastIndex;
-  }
-
-  if (lastIndex < text.length) {
-    nodes.push(text.slice(lastIndex));
-  }
-  return nodes;
+    if (tag === 'a') {
+      const [, href, external, labelNodes] = node;
+      return (
+        <a
+          key={key}
+          href={href}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}
+          className="font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+        >
+          {renderInlineAst(labelNodes, key, ctx)}
+        </a>
+      );
+    }
+    return (
+      <span key={key} className="text-ink-muted">
+        {renderInlineAst(node[1], key, ctx)}
+      </span>
+    );
+  });
 }
 
-function parseTableRow(row: string): string[] {
-  return row
-    .trim()
-    .replace(/^\|/, '')
-    .replace(/\|$/, '')
-    .split('|')
-    .map((cell) => cell.trim());
-}
-
-function renderList(
-  items: RawListItem[],
+function renderListGroups(
+  groups: BookListGroup[],
   keyPrefix: string,
   ctx: MarkdownContext
 ): React.ReactNode {
-  const groups: React.ReactNode[] = [];
-  let i = 0;
-  let group = 0;
-
-  while (i < items.length) {
-    const ordered = items[i].ordered;
-    const listItems: React.ReactNode[] = [];
-
-    while (i < items.length && items[i].ordered === ordered) {
-      const item = items[i];
-      i += 1;
-      const children: RawListItem[] = [];
-      while (i < items.length && items[i].indent > item.indent) {
-        children.push(items[i]);
-        i += 1;
-      }
-      const itemKey = `${keyPrefix}-l${group}-${i}`;
-      listItems.push(
+  return groups.map(([ordered, items], groupIdx) => {
+    const listItems = items.map(([textNodes, children], itemIdx) => {
+      const itemKey = `${keyPrefix}-l${groupIdx}-${itemIdx}`;
+      return (
         <li key={itemKey} className="pl-1">
-          {renderInline(item.text, itemKey, ctx)}
-          {children.length > 0 && renderList(children, `${itemKey}-child`, ctx)}
+          {renderInlineAst(textNodes, itemKey, ctx)}
+          {children.length > 0 &&
+            renderListGroups(children, `${itemKey}-child`, ctx)}
         </li>
       );
-    }
+    });
 
-    groups.push(
-      ordered ? (
-        <ol key={`${keyPrefix}-ol${group}`} className="my-3 list-decimal space-y-1.5 pl-6">
-          {listItems}
-        </ol>
-      ) : (
-        <ul key={`${keyPrefix}-ul${group}`} className="my-3 list-disc space-y-1.5 pl-6">
-          {listItems}
-        </ul>
-      )
+    return ordered ? (
+      <ol
+        key={`${keyPrefix}-ol${groupIdx}`}
+        className="my-3 list-decimal space-y-1.5 pl-6"
+      >
+        {listItems}
+      </ol>
+    ) : (
+      <ul
+        key={`${keyPrefix}-ul${groupIdx}`}
+        className="my-3 list-disc space-y-1.5 pl-6"
+      >
+        {listItems}
+      </ul>
     );
-    group += 1;
-  }
-
-  return <>{groups}</>;
+  });
 }
 
-function startsBlock(line: string): boolean {
-  return (
-    STARTS_BLOCK_A_RE.test(line) ||
-    STARTS_BLOCK_B_RE.test(line) ||
-    HR_RE.test(line)
-  );
-}
+function renderBlockAst(
+  block: BookBlockNode,
+  keyIndex: number,
+  ctx: MarkdownContext
+): React.ReactNode {
+  const key = `b${keyIndex}`;
+  const tag = block[0];
 
-function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode {
-  const lines = markdown.replace(CRLF_RE, '\n').split('\n');
-  const blocks: React.ReactNode[] = [];
-  let i = 0;
-  let key = 0;
-
-  while (i < lines.length) {
-    const raw = lines[i];
-    const line = raw.trim();
-
-    if (!line) {
-      i += 1;
-      continue;
-    }
-
-    // Image line (![alt](src))
-    const imageMatch = IMAGE_LINE_RE.exec(line);
-    if (imageMatch) {
-      const [, alt, rawSrc] = imageMatch;
+  switch (tag) {
+    case 'img': {
+      const [, alt, rawSrc] = block;
       const src = rawSrc.startsWith('assets/')
         ? `${BOOK_BASE_PATH}/book/${rawSrc}`
         : rawSrc.startsWith('/')
           ? `${BOOK_BASE_PATH}${rawSrc}`
           : rawSrc;
-      blocks.push(
+      return (
         <figure
-          key={`b${key++}`}
-          className="my-5 overflow-hidden rounded-xl sm:rounded-2xl border border-subtle bg-white p-1.5 sm:p-2"
+          key={key}
+          className="cv-figure my-5 overflow-hidden rounded-xl sm:rounded-2xl border border-subtle bg-white p-1.5 sm:p-2"
         >
           <img
             src={src}
             alt={alt || 'Diagram'}
+            width={800}
+            height={420}
             loading="lazy"
-            className="w-full h-auto max-w-full"
+            decoding="async"
+            className="w-full h-auto aspect-[800/420] max-w-full"
           />
         </figure>
       );
-      i += 1;
-      continue;
     }
-
-    // Fenced code block (render ```svg blocks as safe inline SVG diagrams)
-    if (line.startsWith('```')) {
-      const langTag = line.slice(3).trim().toLowerCase();
-      const code: string[] = [];
-      i += 1;
-      while (i < lines.length && !lines[i].trim().startsWith('```')) {
-        code.push(lines[i]);
-        i += 1;
-      }
-      i += 1;
-      const rawContent = code.join('\n');
-      if (langTag === 'svg' && rawContent.trim().startsWith('<svg')) {
-        const sanitizedSvg = rawContent
-          .replace(/<script[\s\S]*?<\/script>/gi, '')
-          .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-        const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sanitizedSvg)}`;
-        blocks.push(
-          <figure
-            key={`b${key++}`}
-            className="my-5 overflow-hidden rounded-xl sm:rounded-2xl border border-subtle bg-white p-1.5 sm:p-2"
-          >
-            <img
-              src={dataUri}
-              alt="Diagram"
-              loading="lazy"
-              className="w-full h-auto max-w-full"
-            />
-          </figure>
-        );
-      } else {
-        blocks.push(
-          <pre
-            key={`b${key++}`}
-            className="my-4 overflow-x-auto rounded-xl border border-subtle bg-secondary p-4 text-xs leading-relaxed text-ink"
-          >
-            <code>{rawContent}</code>
-          </pre>
-        );
-      }
-      continue;
-    }
-
-    // Horizontal rule
-    if (HR_RE.test(line)) {
-      blocks.push(<hr key={`b${key++}`} className="my-6 border-subtle" />);
-      i += 1;
-      continue;
-    }
-
-    // Heading
-    const heading = HEADING_RE.exec(line);
-    if (heading) {
-      const level = heading[1].length;
-      const content = renderInline(heading[2], `h${key}`, ctx);
+    case 'svg':
+      return (
+        <figure
+          key={key}
+          className="cv-figure my-5 overflow-hidden rounded-xl sm:rounded-2xl border border-subtle bg-white p-1.5 sm:p-2"
+        >
+          <img
+            src={block[1]}
+            alt="Diagram"
+            width={800}
+            height={420}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-auto aspect-[800/420] max-w-full"
+          />
+        </figure>
+      );
+    case 'pre':
+      return (
+        <pre
+          key={key}
+          className="cv-auto my-4 overflow-x-auto rounded-xl border border-subtle bg-secondary p-4 text-xs leading-relaxed text-ink"
+        >
+          <code>{block[1]}</code>
+        </pre>
+      );
+    case 'hr':
+      return <hr key={key} className="my-6 border-subtle" />;
+    case 'h': {
+      const [, level, content] = block;
       const className =
         level === 1
           ? 'mt-2 mb-4 text-xl sm:text-2xl font-bold tracking-tight text-ink leading-snug'
@@ -389,32 +352,19 @@ function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode
             : level === 3
               ? 'mt-6 mb-2 text-base font-bold text-accent'
               : 'mt-5 mb-2 text-sm font-bold text-ink';
-      blocks.push(
-        React.createElement(
-          `h${level}`,
-          { key: `b${key++}`, className },
-          content
-        )
+      return React.createElement(
+        `h${level}`,
+        { key, className },
+        renderInlineAst(content, `h${keyIndex}`, ctx)
       );
-      i += 1;
-      continue;
     }
-
-    // Table
-    if (
-      line.startsWith('|') &&
-      i + 1 < lines.length &&
-      TABLE_SEP_RE.test(lines[i + 1].trim())
-    ) {
-      const rows: string[] = [];
-      while (i < lines.length && lines[i].trim().startsWith('|')) {
-        rows.push(lines[i]);
-        i += 1;
-      }
-      const header = parseTableRow(rows[0]);
-      const body = rows.slice(2).map(parseTableRow);
-      blocks.push(
-        <div key={`b${key++}`} className="my-5 overflow-x-auto rounded-xl border border-subtle">
+    case 'tbl': {
+      const [, header, body] = block;
+      return (
+        <div
+          key={key}
+          className="cv-table my-5 overflow-x-auto rounded-xl border border-subtle"
+        >
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
             <thead className="bg-secondary">
               <tr>
@@ -424,7 +374,7 @@ function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode
                     scope="col"
                     className="border-b border-subtle px-3 py-2 font-bold text-ink"
                   >
-                    {renderInline(cell, `th${cellIndex}`, ctx)}
+                    {renderInlineAst(cell, `th${keyIndex}-${cellIndex}`, ctx)}
                   </th>
                 ))}
               </tr>
@@ -437,7 +387,11 @@ function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode
                       key={cellIndex}
                       className="border-b border-subtle px-3 py-2 align-top leading-relaxed text-ink-secondary"
                     >
-                      {renderInline(cell, `td${rowIndex}-${cellIndex}`, ctx)}
+                      {renderInlineAst(
+                        cell,
+                        `td${keyIndex}-${rowIndex}-${cellIndex}`,
+                        ctx
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -446,71 +400,36 @@ function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode
           </table>
         </div>
       );
-      continue;
     }
-
-    // Blockquote
-    if (line.startsWith('>')) {
-      const quoteLines: string[] = [];
-      while (i < lines.length && lines[i].trim().startsWith('>')) {
-        quoteLines.push(lines[i].trim().replace(QUOTE_PREFIX_RE, ''));
-        i += 1;
-      }
-      blocks.push(
+    case 'q':
+      return (
         <blockquote
-          key={`b${key++}`}
-          className="my-4 rounded-r-xl border-l-4 border-turmeric bg-amber-50/80 px-4 py-3 text-sm leading-relaxed text-stone-800"
+          key={key}
+          className="cv-auto my-4 rounded-r-xl border-l-4 border-turmeric bg-amber-50/80 px-4 py-3 text-sm leading-relaxed text-stone-800"
         >
-          {quoteLines
-            .filter((quoteLine) => quoteLine.length > 0)
-            .map((quoteLine, quoteIndex) => (
-              <p key={quoteIndex} className={quoteIndex > 0 ? 'mt-2' : undefined}>
-                {renderInline(quoteLine, `q${quoteIndex}`, ctx)}
-              </p>
-            ))}
+          {block[1].map((quoteLine, quoteIndex) => (
+            <p key={quoteIndex} className={quoteIndex > 0 ? 'mt-2' : undefined}>
+              {renderInlineAst(quoteLine, `q${keyIndex}-${quoteIndex}`, ctx)}
+            </p>
+          ))}
         </blockquote>
       );
-      continue;
-    }
-
-    // List
-    if (LIST_LINE_RE.test(raw)) {
-      const items: RawListItem[] = [];
-      while (i < lines.length && LIST_LINE_RE.test(lines[i])) {
-        const item = LIST_CAPTURE_RE.exec(lines[i]);
-        if (!item) break;
-        items.push({
-          indent: item[1].replace(TAB_RE, '  ').length,
-          ordered: DIGIT_RE.test(item[2]),
-          text: item[3],
-        });
-        i += 1;
-      }
-      blocks.push(<div key={`b${key++}`}>{renderList(items, `l${key}`, ctx)}</div>);
-      continue;
-    }
-
-    // Paragraph
-    const paragraph: string[] = [];
-    while (i < lines.length) {
-      const candidate = lines[i].trim();
-      if (!candidate || startsBlock(candidate)) break;
-      paragraph.push(candidate);
-      i += 1;
-    }
-    if (paragraph.length > 0) {
-      blocks.push(
+    case 'list':
+      return (
+        <div key={key}>
+          {renderListGroups(block[1], `l${keyIndex}`, ctx)}
+        </div>
+      );
+    case 'p':
+      return (
         <p
-          key={`b${key++}`}
+          key={key}
           className="my-3 text-sm sm:text-[15px] leading-relaxed text-ink-secondary"
         >
-          {renderInline(paragraph.join(' '), `p${key}`, ctx)}
+          {renderInlineAst(block[1], `p${keyIndex}`, ctx)}
         </p>
       );
-    }
   }
-
-  return <>{blocks}</>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -525,26 +444,22 @@ interface BookScreenProps {
 
 export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [chapterTexts, setChapterTexts] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
+  const activeChapter = CHAPTERS[activeIndex];
+  const [activeAst, setActiveAst] = useState<BookAst | null>(
+    () => CHAPTER_AST_CACHE.get(activeChapter.file) ?? null
+  );
+  const [loading, setLoading] = useState(() => !CHAPTER_AST_CACHE.has(activeChapter.file));
   const [failed, setFailed] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const contentRef = useRef<HTMLElement>(null);
 
-  const activeChapter = CHAPTERS[activeIndex];
-  const activeText = chapterTexts[activeChapter.file];
-
   useEffect(() => {
-    if (activeText) {
+    const cached = CHAPTER_AST_CACHE.get(activeChapter.file);
+    if (cached) {
+      setActiveAst(cached);
       setLoading(false);
-      return;
-    }
-
-    const loader = CHAPTER_LOADERS[activeChapter.file];
-    if (!loader) {
-      setFailed(true);
-      setLoading(false);
+      setFailed(false);
       return;
     }
 
@@ -552,14 +467,17 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
     setLoading(true);
     setFailed(false);
 
-    loader()
-      .then((text) => {
+    loadChapterAst(activeChapter.file)
+      .then((ast) => {
         if (!cancelled) {
-          setChapterTexts((prev) => ({ ...prev, [activeChapter.file]: text }));
+          setActiveAst(ast);
         }
       })
       .catch(() => {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) {
+          setActiveAst(null);
+          setFailed(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -568,7 +486,20 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
     return () => {
       cancelled = true;
     };
-  }, [activeChapter.file, activeText, reloadToken]);
+  }, [activeChapter.file, reloadToken]);
+
+  // Speculatively prefetch adjacent chapters once the current chapter is ready.
+  useEffect(() => {
+    if (loading || !activeAst) return;
+    return scheduleIdleWork(() => {
+      if (activeIndex + 1 < CHAPTERS.length) {
+        prefetchChapterByIndex(activeIndex + 1);
+      }
+      if (activeIndex - 1 >= 0) {
+        prefetchChapterByIndex(activeIndex - 1);
+      }
+    });
+  }, [activeIndex, loading, activeAst]);
 
   const goToChapter = useCallback((index: number) => {
     const clamped = Math.max(0, Math.min(CHAPTERS.length - 1, index));
@@ -588,8 +519,11 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
   );
 
   const renderedChapter = useMemo(
-    () => (activeText ? renderMarkdown(activeText, markdownContext) : null),
-    [activeText, markdownContext]
+    () =>
+      activeAst
+        ? activeAst.map((block, idx) => renderBlockAst(block, idx, markdownContext))
+        : null,
+    [activeAst, markdownContext]
   );
 
   const renderChapterButtons = (compact: boolean) => (
@@ -600,6 +534,8 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
           <li key={chapter.id}>
             <button
               type="button"
+              onPointerEnter={() => prefetchChapterByIndex(index)}
+              onFocus={() => prefetchChapterByIndex(index)}
               onClick={() => goToChapter(index)}
               aria-current={active ? 'page' : undefined}
               className={`tactile-press cursor-pointer flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs sm:text-sm transition-colors ${
@@ -697,7 +633,7 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
             </div>
           )}
 
-          {failed && !loading && !activeText && (
+          {failed && !loading && !activeAst && (
             <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-5 text-sm text-red-800">
               <p>{t.book.errorLoading}</p>
               <button
@@ -720,6 +656,8 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
           >
             <button
               type="button"
+              onPointerEnter={() => prefetchChapterByIndex(activeIndex - 1)}
+              onFocus={() => prefetchChapterByIndex(activeIndex - 1)}
               onClick={() => goToChapter(activeIndex - 1)}
               disabled={activeIndex === 0}
               className="tactile-press cursor-pointer inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-subtle bg-elevated px-3 py-2 text-xs font-semibold text-ink hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
@@ -729,6 +667,8 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
             </button>
             <button
               type="button"
+              onPointerEnter={() => prefetchChapterByIndex(activeIndex + 1)}
+              onFocus={() => prefetchChapterByIndex(activeIndex + 1)}
               onClick={() => goToChapter(activeIndex + 1)}
               disabled={activeIndex === CHAPTERS.length - 1}
               className="tactile-press cursor-pointer inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-subtle bg-elevated px-3 py-2 text-xs font-semibold text-ink hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"

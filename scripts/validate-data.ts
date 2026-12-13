@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv from 'ajv';
+import { CANONICAL_SPECIES_COUNT } from '../src/data/plantsLoader.ts';
 
 const rootDir = process.cwd();
 const schemaPath = path.join(rootDir, 'schemas', 'plant.schema.json');
@@ -83,6 +84,13 @@ function main(): void {
   if (!rules.thinais || Object.keys(rules.thinais).length !== 5) {
     hasError = true;
     console.error('data/rules.json must define metadata for all 5 Thinais.');
+  }
+
+  if (plants.length !== CANONICAL_SPECIES_COUNT) {
+    hasError = true;
+    console.error(
+      `CANONICAL_SPECIES_COUNT (${CANONICAL_SPECIES_COUNT}) does not match data/plants.json length (${plants.length}).`
+    );
   }
 
   if (hasError) {

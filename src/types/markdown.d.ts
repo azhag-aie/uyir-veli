@@ -1,4 +1,4 @@
 declare module '*.md' {
-  const content: string;
+  const content: import('./bookAst.ts').BookAst;
   export default content;
 }

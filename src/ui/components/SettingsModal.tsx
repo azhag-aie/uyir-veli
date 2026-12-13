@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Check, Globe, Palette, RotateCcw } from 'lucide-react';
+import { prefetchDictionary } from '../../i18n/index.ts';
 import { useI18n } from '../../i18n/I18nContext.tsx';
 import { THEME_META, THEME_ORDER, useTheme } from '../../theme/ThemeContext.tsx';
 import type { Language } from '../../types/index.ts';
@@ -142,6 +143,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   type="button"
                   role="radio"
                   aria-checked={selected}
+                  onPointerEnter={() => prefetchDictionary(option.id)}
+                  onFocus={() => prefetchDictionary(option.id)}
                   onClick={() => setLang(option.id)}
                   className={`tactile-press w-full text-left rounded-xl border p-4 flex items-center justify-between gap-3 min-h-[68px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     selected

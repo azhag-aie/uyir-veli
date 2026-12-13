@@ -23,6 +23,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     <img
       src={`${basePath}/icon.svg`}
       alt={decorative ? '' : label}
+      width={500}
+      height={460}
+      decoding="async"
       aria-hidden={decorative || undefined}
       className={className}
     />

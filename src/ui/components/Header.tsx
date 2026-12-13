@@ -3,8 +3,15 @@
 import dynamic from 'next/dynamic';
 import React, { useState } from 'react';
 import { CloudCheck, Palette, Settings, WifiOff } from 'lucide-react';
+import { prefetchDictionary, type Dictionary } from '../../i18n/index.ts';
 import { useI18n } from '../../i18n/I18nContext.tsx';
-import { useTheme } from '../../theme/ThemeContext.tsx';
+import { cycleTheme, useThemeValue } from '../../theme/ThemeContext.tsx';
+import {
+  prefetchBook,
+  prefetchDashboard,
+  prefetchSettings,
+  prefetchWizard,
+} from '../../utils/prefetch.ts';
 import { BrandLogo } from './BrandLogo.tsx';
 import { PWAInstallButton } from './PWAInstallButton.tsx';
 
@@ -14,6 +21,25 @@ const SettingsModal = dynamic(
 );
 
 export type AppScreen = 'home' | 'wizard' | 'dashboard' | 'book';
+
+const ThemeCycleButton: React.FC<{
+  quickThemeAria: string;
+  themes: Dictionary['settings']['themes'];
+}> = ({ quickThemeAria, themes }) => {
+  const theme = useThemeValue();
+  const label = themes[theme].label;
+  return (
+    <button
+      type="button"
+      onClick={cycleTheme}
+      aria-label={`${quickThemeAria}: ${label}`}
+      title={`${label} — ${quickThemeAria}`}
+      className="tactile-press cursor-pointer inline-flex items-center justify-center rounded-lg border border-subtle bg-elevated text-ink-secondary hover:border-accent hover:text-accent min-h-[40px] min-w-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      <Palette className="w-4 h-4" aria-hidden="true" />
+    </button>
+  );
+};
 
 interface HeaderProps {
   screen: AppScreen;
@@ -31,7 +57,6 @@ export const Header: React.FC<HeaderProps> = ({
   swReady,
 }) => {
   const { lang, setLang, t } = useI18n();
-  const { theme, cycleTheme } = useTheme();
   const [showSettings, setShowSettings] = useState(false);
 
   const statusLabel = !isOnline
@@ -73,6 +98,8 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
           <button
             type="button"
+            onPointerEnter={prefetchWizard}
+            onFocus={prefetchWizard}
             onClick={() => onNavigate('wizard')}
             className={`cursor-pointer whitespace-nowrap shrink-0 py-1 transition-colors ${
               screen === 'wizard'
@@ -84,6 +111,8 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
           <button
             type="button"
+            onPointerEnter={() => hasPlan && prefetchDashboard()}
+            onFocus={() => hasPlan && prefetchDashboard()}
             onClick={() => hasPlan && onNavigate('dashboard')}
             disabled={!hasPlan}
             className={`whitespace-nowrap shrink-0 py-1 transition-colors ${
@@ -98,6 +127,8 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
           <button
             type="button"
+            onPointerEnter={prefetchBook}
+            onFocus={prefetchBook}
             onClick={() => onNavigate('book')}
             className={`cursor-pointer whitespace-nowrap shrink-0 py-1 transition-colors ${
               screen === 'book'
@@ -165,6 +196,8 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
             <button
               type="button"
+              onPointerEnter={() => prefetchDictionary('en')}
+              onFocus={() => prefetchDictionary('en')}
               onClick={() => setLang('en')}
               aria-pressed={lang === 'en'}
               className={`cursor-pointer px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[36px] ${
@@ -176,17 +209,14 @@ export const Header: React.FC<HeaderProps> = ({
               English
             </button>
           </div>
+          <ThemeCycleButton
+            quickThemeAria={t.settings.quickThemeAria}
+            themes={t.settings.themes}
+          />
           <button
             type="button"
-            onClick={cycleTheme}
-            aria-label={`${t.settings.quickThemeAria}: ${t.settings.themes[theme].label}`}
-            title={`${t.settings.themes[theme].label} — ${t.settings.quickThemeAria}`}
-            className="tactile-press cursor-pointer inline-flex items-center justify-center rounded-lg border border-subtle bg-elevated text-ink-secondary hover:border-accent hover:text-accent min-h-[40px] min-w-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <Palette className="w-4 h-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
+            onPointerEnter={prefetchSettings}
+            onFocus={prefetchSettings}
             onClick={() => setShowSettings(true)}
             aria-label={t.settings.buttonLabel}
             title={t.settings.title}
@@ -216,6 +246,8 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
         <button
           type="button"
+          onPointerEnter={prefetchWizard}
+          onFocus={prefetchWizard}
           onClick={() => onNavigate('wizard')}
           aria-current={screen === 'wizard' ? 'step' : undefined}
           className={`cursor-pointer rounded-lg py-2 px-1.5 text-center leading-snug truncate transition-colors min-h-[38px] ${
@@ -228,6 +260,8 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
         <button
           type="button"
+          onPointerEnter={() => hasPlan && prefetchDashboard()}
+          onFocus={() => hasPlan && prefetchDashboard()}
           onClick={() => hasPlan && onNavigate('dashboard')}
           disabled={!hasPlan}
           aria-current={screen === 'dashboard' ? 'step' : undefined}
@@ -243,6 +277,8 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
         <button
           type="button"
+          onPointerEnter={prefetchBook}
+          onFocus={prefetchBook}
           onClick={() => onNavigate('book')}
           aria-current={screen === 'book' ? 'step' : undefined}
           className={`cursor-pointer rounded-lg py-2 px-1.5 text-center leading-snug truncate transition-colors min-h-[38px] ${

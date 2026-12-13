@@ -22,6 +22,8 @@ import {
 import { FEET_PER_METER } from '../../engine/calculator.ts';
 import { inferThinai } from '../../engine/recommend.ts';
 import type { Dictionary } from '../../i18n/index.ts';
+import { scheduleIdleWork } from '../../utils/idleSchedule.ts';
+import { prefetchDashboard } from '../../utils/prefetch.ts';
 import type {
   Language,
   PerimeterUnit,
@@ -139,6 +141,11 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
       return value.perimeter.value > 0 ? String(value.perimeter.value) : '';
     });
   }, [value.perimeter.value]);
+
+  useEffect(() => {
+    if (step !== 2) return;
+    return scheduleIdleWork(prefetchDashboard, 600);
+  }, [step]);
 
   const selectedThinaiMeta =
     value.thinai !== 'Unknown' ? rules.thinais[value.thinai] : null;
@@ -293,6 +300,8 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
             type="button"
             role="tab"
             aria-selected={step === 2}
+            onPointerEnter={prefetchDashboard}
+            onFocus={prefetchDashboard}
             onClick={() => goToStep(2)}
             className={`cursor-pointer px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap min-h-[36px] ${
               step === 2
@@ -630,6 +639,8 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
 
             <button
               type="button"
+              onPointerEnter={prefetchDashboard}
+              onFocus={prefetchDashboard}
               onClick={handleGenerateClick}
               aria-disabled={!canSubmit}
               className={`tactile-press cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm sm:text-base font-semibold min-h-[48px] ${

@@ -389,6 +389,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
               key={tier.layer}
               id={`tier-${tier.layer}`}
               className={`scroll-mt-28 space-y-3 transition-shadow rounded-2xl ${
+                idx > 0 ? 'cv-section ' : ''
+              }${
                 activeLayer === tier.layer
                   ? 'ring-2 ring-accent/35 bg-accent-subtle/20 p-3 sm:p-4 -mx-3 sm:-mx-4'
                   : ''
@@ -443,7 +445,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
       {/* Section C: Bill of Materials (BOM) Summary Table */}
       <section
         aria-labelledby="bom-heading"
-        className="rounded-2xl border border-subtle bg-elevated overflow-hidden transition-colors duration-200"
+        className="cv-section rounded-2xl border border-subtle bg-elevated overflow-hidden transition-colors duration-200"
       >
         <div className="p-5 sm:p-6 border-b border-subtle flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
@@ -538,7 +540,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
       </section>
 
       {/* Section D: Seasonal Calendar & General Field Mitigations */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section className="cv-section grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Seasonal Planting Calendar */}
         <div className="rounded-2xl border border-subtle bg-elevated p-5 sm:p-6">
           <div className="flex items-center gap-2">

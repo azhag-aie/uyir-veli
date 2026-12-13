@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const outDir = path.join(process.cwd(), 'out');
@@ -8,18 +8,32 @@ const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://azhagu-swe.github.io/uyir-veli'
 ).replace(/\/+$/, '');
 
-function generateBookMirrors() {
+async function generateBookMirrors() {
   const outBookDir = path.join(outDir, 'book');
-  fs.mkdirSync(outBookDir, { recursive: true });
-  const files = fs.readdirSync(bookDir).filter((f) => f.endsWith('.md')).sort();
-  for (const file of files) {
-    fs.copyFileSync(path.join(bookDir, file), path.join(outBookDir, file));
-  }
+  await fs.mkdir(outBookDir, { recursive: true });
+  const entries = await fs.readdir(bookDir);
+  const files = entries.filter((f) => f.endsWith('.md')).sort();
+  await Promise.all(
+    files.map((file) =>
+      fs.copyFile(path.join(bookDir, file), path.join(outBookDir, file))
+    )
+  );
   return files;
 }
 
-function generateLlmsFiles(bookFiles) {
-  const plants = JSON.parse(fs.readFileSync(plantsPath, 'utf-8'));
+async function generateLlmsFiles(bookFiles) {
+  const [plantsRaw, chapterContents] = await Promise.all([
+    fs.readFile(plantsPath, 'utf-8'),
+    Promise.all(
+      bookFiles.map((file) =>
+        fs.readFile(path.join(bookDir, file), 'utf-8').then((text) => ({
+          file,
+          text: text.trim(),
+        }))
+      )
+    ),
+  ]);
+  const plants = JSON.parse(plantsRaw);
 
   const llmsTxt = [
     '# உயிர் வேலி (Uyir Veli)',
@@ -43,25 +57,21 @@ function generateLlmsFiles(bookFiles) {
     '',
   ].join('\n');
 
-  fs.writeFileSync(path.join(outDir, 'llms.txt'), llmsTxt, 'utf-8');
-
   const fullParts = [llmsTxt, '---', '', '# Full Book Chapters', ''];
-  for (const file of bookFiles) {
+  for (const { file, text } of chapterContents) {
     fullParts.push(`<!-- source: book/${file} -->`);
-    fullParts.push(fs.readFileSync(path.join(bookDir, file), 'utf-8').trim());
+    fullParts.push(text);
     fullParts.push('');
   }
-  fs.writeFileSync(
-    path.join(outDir, 'llms-full.txt'),
-    fullParts.join('\n'),
-    'utf-8'
-  );
+
+  await Promise.all([
+    fs.writeFile(path.join(outDir, 'llms.txt'), llmsTxt, 'utf-8'),
+    fs.writeFile(path.join(outDir, 'llms-full.txt'), fullParts.join('\n'), 'utf-8'),
+  ]);
 }
 
-function validateSeoOutput(bookFiles) {
+async function validateSeoOutput(bookFiles) {
   const indexHtmlPath = path.join(outDir, 'index.html');
-  const html = fs.readFileSync(indexHtmlPath, 'utf-8');
-
   const requiredFiles = [
     'robots.txt',
     'sitemap.xml',
@@ -69,9 +79,20 @@ function validateSeoOutput(bookFiles) {
     'llms-full.txt',
     ...bookFiles.map((f) => path.join('book', f)),
   ];
-  for (const rel of requiredFiles) {
-    if (!fs.existsSync(path.join(outDir, rel))) {
-      throw new Error(`Missing SEO artifact in out/: ${rel}`);
+
+  const [html, ...existsFlags] = await Promise.all([
+    fs.readFile(indexHtmlPath, 'utf-8'),
+    ...requiredFiles.map((rel) =>
+      fs
+        .access(path.join(outDir, rel))
+        .then(() => true)
+        .catch(() => false)
+    ),
+  ]);
+
+  for (let i = 0; i < requiredFiles.length; i++) {
+    if (!existsFlags[i]) {
+      throw new Error(`Missing SEO artifact in out/: ${requiredFiles[i]}`);
     }
   }
 
@@ -106,6 +127,13 @@ function validateSeoOutput(bookFiles) {
   );
 }
 
-const bookFiles = generateBookMirrors();
-generateLlmsFiles(bookFiles);
-validateSeoOutput(bookFiles);
+async function main() {
+  const bookFiles = await generateBookMirrors();
+  await generateLlmsFiles(bookFiles);
+  await validateSeoOutput(bookFiles);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -1,12 +1,13 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Language } from '../types/index.ts';
 import {
   detectBrowserLanguage,
   detectInitialLanguage,
   formatMessage,
-  getDictionary,
+  getCachedDictionary,
+  loadDictionary,
   STORAGE_LANG_KEY,
   type Dictionary,
 } from './index.ts';
@@ -24,29 +25,50 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [lang, setLangState] = useState<Language>('ta');
-  const [hydrated, setHydrated] = useState(false);
+  const [state, setState] = useState<{ lang: Language; dict: Dictionary }>(() => ({
+    lang: 'ta',
+    dict: getCachedDictionary('ta')!,
+  }));
+  const hydratedRef = useRef(false);
 
-  useEffect(() => {
-    setLangState(detectInitialLanguage());
-    setHydrated(true);
-  }, []);
+  const applyLanguage = useCallback((next: Language, persist: boolean) => {
+    const cached = getCachedDictionary(next);
+    if (cached) {
+      setState((prev) =>
+        prev.lang === next && prev.dict === cached ? prev : { lang: next, dict: cached }
+      );
+    } else {
+      void loadDictionary(next).then((dict) => {
+        setState({ lang: next, dict });
+      });
+    }
 
-  useEffect(() => {
-    if (!hydrated) return;
     if (typeof document !== 'undefined') {
-      document.documentElement.lang = lang;
+      document.documentElement.lang = next;
     }
-    try {
-      window.localStorage.setItem(STORAGE_LANG_KEY, lang);
-    } catch {
-      // Ignore storage access errors
+    if (persist) {
+      try {
+        window.localStorage.setItem(STORAGE_LANG_KEY, next);
+      } catch {
+        // Ignore storage access errors
+      }
     }
-  }, [lang, hydrated]);
-
-  const setLang = useCallback((next: Language) => {
-    setLangState(next);
   }, []);
+
+  useEffect(() => {
+    hydratedRef.current = true;
+    const initial = detectInitialLanguage();
+    if (initial !== 'ta') {
+      applyLanguage(initial, true);
+    }
+  }, [applyLanguage]);
+
+  const setLang = useCallback(
+    (next: Language) => {
+      applyLanguage(next, hydratedRef.current);
+    },
+    [applyLanguage]
+  );
 
   const resetToBrowserLanguage = useCallback(() => {
     try {
@@ -58,20 +80,18 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({
       typeof navigator !== 'undefined'
         ? detectBrowserLanguage(navigator.language, navigator.languages)
         : 'en';
-    setLangState(detected);
-  }, []);
-
-  const t = useMemo(() => getDictionary(lang), [lang]);
+    applyLanguage(detected, false);
+  }, [applyLanguage]);
 
   const value = useMemo<I18nContextValue>(
     () => ({
-      lang,
+      lang: state.lang,
       setLang,
       resetToBrowserLanguage,
-      t,
+      t: state.dict,
       format: formatMessage,
     }),
-    [lang, setLang, resetToBrowserLanguage, t]
+    [state, setLang, resetToBrowserLanguage]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

@@ -88,9 +88,27 @@
   --shadow-card: 0 1px 4px rgb(0 0 0 / 0.6);
 }
 
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Segoe UI'), local('Roboto'), local('Helvetica Neue');
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+  size-adjust: 107.4%;
+}
+
+@font-face {
+  font-family: 'Noto Sans Tamil Fallback';
+  src: local('Nirmala UI'), local('Latha'), local('Tamil Sangam MN'), local('Noto Sans Tamil');
+  ascent-override: 100%;
+  descent-override: 32%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+
 @layer base {
   html {
-    font-family: 'Noto Sans Tamil', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Noto Sans Tamil', 'Noto Sans Tamil Fallback', 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
     background-color: var(--bg-primary);
     color: var(--text-primary);
     scroll-behavior: smooth;
@@ -153,8 +171,28 @@ html[lang="ta"] select {
 }
 
 .font-botanical {
-  font-family: 'Inter', 'Noto Sans Tamil', system-ui, sans-serif;
+  font-family: 'Inter', 'Inter Fallback', 'Noto Sans Tamil', 'Noto Sans Tamil Fallback', system-ui, sans-serif;
   font-style: italic;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
+}
+
+.cv-figure {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+.cv-table {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
+}
+
+.cv-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
 
 @media print {

@@ -11,6 +11,7 @@ import type {
 } from '../../types/index.ts';
 import { BrandLogo } from '../components/BrandLogo.tsx';
 import { ThinaiIllustration } from '../components/ThinaiIcons.tsx';
+import { prefetchWizard } from '../../utils/prefetch.ts';
 
 interface HomeScreenProps {
   lang: Language;
@@ -103,6 +104,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
               <button
                 key={id}
                 type="button"
+                onPointerEnter={prefetchWizard}
+                onFocus={prefetchWizard}
                 onClick={() => onSelectThinai(id)}
                 className="tactile-press cursor-pointer group flex flex-col justify-between text-left rounded-2xl border border-subtle bg-elevated p-5 sm:p-6 shadow-2xs hover:shadow-sm hover:border-accent hover:bg-accent-subtle/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-h-[210px]"
               >
@@ -142,6 +145,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
           {/* 6th Card: Guided Soil & Water Identification */}
           <button
             type="button"
+            onPointerEnter={prefetchWizard}
+            onFocus={prefetchWizard}
             onClick={() => onSelectThinai('Unknown')}
             className="tactile-press cursor-pointer group flex flex-col justify-between text-left rounded-2xl border border-dashed border-earth/60 bg-secondary p-5 sm:p-6 shadow-2xs hover:shadow-sm hover:border-accent hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-h-[210px]"
           >

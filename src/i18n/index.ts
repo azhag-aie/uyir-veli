@@ -1,8 +1,8 @@
-import en from './en.json';
+import type enShape from './en.json';
 import ta from './ta.json';
 import type { Language } from '../types/index.ts';
 
-export type Dictionary = typeof en;
+export type Dictionary = typeof enShape;
 
 export const STORAGE_LANG_KEY = 'uyir-veli:lang';
 
@@ -36,24 +36,38 @@ export function mergeWithFallback<T extends Record<string, unknown>>(
   return result as T;
 }
 
-let mergedTa: Dictionary | null = null;
+const taDict = ta as unknown as Dictionary;
+let cachedEn: Dictionary | null = null;
+let inflightEn: Promise<Dictionary> | null = null;
 
-function getTamilDictionary(): Dictionary {
-  if (!mergedTa) {
-    mergedTa = mergeWithFallback(en, ta as Record<string, unknown>);
-  }
-  return mergedTa;
+export function getCachedDictionary(lang: Language): Dictionary | null {
+  return lang === 'ta' ? taDict : cachedEn;
 }
 
-export const dictionaries: Record<Language, Dictionary> = {
-  en,
-  get ta() {
-    return getTamilDictionary();
-  },
-};
+export function loadDictionary(lang: Language): Promise<Dictionary> {
+  if (lang === 'ta') return Promise.resolve(taDict);
+  if (cachedEn) return Promise.resolve(cachedEn);
+  if (inflightEn) return inflightEn;
 
-export function getDictionary(lang: Language): Dictionary {
-  return lang === 'ta' ? getTamilDictionary() : en;
+  inflightEn = import('./en.json')
+    .then((m) => {
+      cachedEn = m.default as Dictionary;
+      inflightEn = null;
+      return cachedEn;
+    })
+    .catch((err) => {
+      inflightEn = null;
+      throw err;
+    });
+
+  return inflightEn;
+}
+
+export function prefetchDictionary(lang: Language): void {
+  if (lang === 'ta' || cachedEn) return;
+  loadDictionary(lang).catch(() => {
+    // Ignore speculative prefetch errors
+  });
 }
 
 /**
