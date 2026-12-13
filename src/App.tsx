@@ -339,7 +339,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-primary text-ink transition-colors duration-200">
+    <div className="min-h-screen overflow-x-clip flex flex-col bg-primary text-ink transition-colors duration-200">
       <Header
         screen={screen}
         hasPlan={!!plan}

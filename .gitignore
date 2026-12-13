@@ -17,3 +17,4 @@ dev-dist/
 .projectmem/watch.pid
 .projectmem/watch.log
 .projectmem/structure.json
+.agent/

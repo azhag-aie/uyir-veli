@@ -1,0 +1,65 @@
+<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans Tamil', sans-serif">
+  <!-- Background -->
+  <rect width="800" height="420" rx="16" fill="#FFFBEB" stroke="#9A3412" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="24" y="16" width="752" height="46" rx="10" fill="#14532D"/>
+  <text x="400" y="45" text-anchor="middle" fill="#FFFBEB" font-size="14.5" font-weight="bold">
+    அகழி-வரப்பு &amp; முதல் ஓராண்டுப் பாதுகாப்பு குறுக்குவெட்டு (Trench, Bund &amp; Scaffolding)
+  </text>
+
+  <!-- Ground Surface & Cross Section -->
+  <!-- Base Earth -->
+  <rect x="24" y="255" width="752" height="90" rx="6" fill="#9A3412" opacity="0.16"/>
+
+  <!-- Ground Profile Path:
+       Left Boundary -> Rainwater Trench (30x45cm) -> Raised Bund (1ft) -> 3-Tier Fence -> Root-Pruning Trench (1.5ft) -> Crop Field -->
+  <path d="M 24 255 L 95 255 L 110 282 L 165 282 L 180 255 L 215 232 L 285 232 L 315 255 L 545 255 L 560 292 L 595 292 L 610 255 L 776 255" 
+        fill="none" stroke="#9A3412" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- 1. Year-1 Dead Fence Scaffolding (Left Outer) -->
+  <g transform="translate(42, 165)">
+    <rect x="12" y="20" width="8" height="70" fill="#78350F"/>
+    <path d="M 0 32 L 35 20 M 35 32 L 0 20 M 0 50 L 35 38 M 35 50 L 0 38 M 0 68 L 35 56" stroke="#9A3412" stroke-width="2.5"/>
+    <text x="18" y="-12" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">தற்காலிக முள்வேலி</text>
+    <text x="18" y="3" text-anchor="middle" fill="#1F2937" font-size="10">(முதல் 6–12 மாதம்)</text>
+  </g>
+
+  <!-- 2. Rainwater Harvesting Trench -->
+  <rect x="112" y="268" width="51" height="12" fill="#0F766E" opacity="0.4"/>
+  <text x="138" y="308" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="bold">நீர் சேகரிப்பு அகழி</text>
+  <text x="138" y="323" text-anchor="middle" fill="#1F2937" font-size="10">(30cm × 45cm)</text>
+
+  <!-- 3. Raised Soil Bund + Outer Thorny Fence -->
+  <ellipse cx="250" cy="195" rx="34" ry="36" fill="#15803D"/>
+  <text x="250" y="146" text-anchor="middle" fill="#14532D" font-size="11" font-weight="bold">வெளிப்புற அடுக்கு</text>
+  <text x="250" y="198" text-anchor="middle" fill="#FFFBEB" font-size="10.5" font-weight="bold">கள்ளி / கிளுவை</text>
+  <text x="250" y="250" text-anchor="middle" fill="#9A3412" font-size="10.5" font-weight="bold">1 அடி மண் வரப்பு</text>
+
+  <!-- 4. Core Tall Windbreak Tree -->
+  <rect x="362" y="155" width="12" height="100" fill="#78350F"/>
+  <ellipse cx="368" cy="122" rx="48" ry="44" fill="#14532D"/>
+  <text x="368" y="120" text-anchor="middle" fill="#FFFBEB" font-size="11" font-weight="bold">நடு அடுக்கு</text>
+  <text x="368" y="136" text-anchor="middle" fill="#D1FAE5" font-size="10">(மலைவேம்பு / மூங்கில்)</text>
+
+  <!-- 5. Inner Functional Shrub (Pruned 5-6 ft) -->
+  <ellipse cx="478" cy="208" rx="36" ry="38" fill="#166534"/>
+  <line x1="438" y1="170" x2="518" y2="170" stroke="#D97706" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="478" y="162" text-anchor="middle" fill="#9A3412" font-size="10" font-weight="bold">5–6 அடி கவாத்து மட்டம்</text>
+  <text x="478" y="205" text-anchor="middle" fill="#FFFBEB" font-size="10.5" font-weight="bold">உட்புற அடுக்கு</text>
+  <text x="478" y="220" text-anchor="middle" fill="#D1FAE5" font-size="9.5">(நொச்சி / கிளைரிசிடியா)</text>
+
+  <!-- 6. Root Pruning Trench -->
+  <text x="578" y="312" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">வேர் தடுப்பு வாய்க்கால்</text>
+  <text x="578" y="327" text-anchor="middle" fill="#1F2937" font-size="10">(1.5 அடி ஆழம் • 6–8 அடி இடைவெளி)</text>
+
+  <!-- 7. Main Crop Field -->
+  <rect x="632" y="218" width="132" height="37" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
+  <text x="698" y="241" text-anchor="middle" fill="#14532D" font-size="12" font-weight="bold">பிரதான பயிர் வயல்</text>
+
+  <!-- Bottom Safety Strip -->
+  <rect x="24" y="360" width="752" height="44" rx="8" fill="#9A3412"/>
+  <text x="400" y="387" text-anchor="middle" fill="#FFFBEB" font-size="12" font-weight="bold">
+    பாதுகாப்பு விதி: சீமைக் கருவேலம் (Prosopis juliflora) முற்றிலும் தவிர்க்கவும் • கள்ளி கவாத்து செய்யும்போது கண்ணாடி &amp; கையுறை அவசியம்
+  </text>
+</svg>

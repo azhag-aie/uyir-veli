@@ -47,78 +47,7 @@
 ### இட்டேரி என்றால் என்ன?
 இரண்டு விவசாய நிலங்களுக்கு அல்லது வேலிகளுக்கு இடைப்பட்ட பொதுவான மண் பாதையே *இட்டேரி* எனப்படுகிறது. மாட்டு வண்டிகள் செல்லும் அளவிற்கு அகலம் கொண்ட இந்தப் பாதையின் இருபுறமும் சதுரக்கள்ளி, திருகுகள்ளி, யானைக் கற்றாழை, கிளுவை மற்றும் முள் மரங்கள் அடர்த்தியாக வளர்க்கப்பட்டன.
 
-**Target SVG File:** `book/assets/svg/02-itteri-microclimate.svg`
-
-```svg
-<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans Tamil', sans-serif">
-  <!-- Sky & Background -->
-  <rect width="800" height="420" rx="16" fill="#FFFBEB" stroke="#15803D" stroke-width="2"/>
-
-  <!-- Title Bar -->
-  <rect x="24" y="16" width="752" height="46" rx="10" fill="#14532D"/>
-  <text x="400" y="45" text-anchor="middle" fill="#FFFBEB" font-size="17" font-weight="bold">
-    இட்டேரி (Itteri) குறுக்குவெட்டு வரைபடம் — நுண்ணுயிர் மண்டலம் (Micro-climate)
-  </text>
-
-  <!-- Hot Drying Wind Arrows (Left & Right deflected upward) -->
-  <path d="M 30 120 L 145 120 Q 175 120 190 85" fill="none" stroke="#D97706" stroke-width="3" marker-end="url(#windArrow)"/>
-  <text x="90" y="108" text-anchor="middle" fill="#9A3412" font-size="11.5" font-weight="bold">வெப்பக் காற்று தடுக்கப்படுதல்</text>
-
-  <path d="M 770 120 L 655 120 Q 625 120 610 85" fill="none" stroke="#D97706" stroke-width="3" marker-end="url(#windArrow)"/>
-  <text x="710" y="108" text-anchor="middle" fill="#9A3412" font-size="11.5" font-weight="bold">காற்றின் வேகம் குறைதல்</text>
-
-  <defs>
-    <marker id="windArrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L8,3 z" fill="#D97706"/>
-    </marker>
-  </defs>
-
-  <!-- Soil Cross Section Base -->
-  <rect x="24" y="275" width="752" height="75" rx="8" fill="#9A3412" opacity="0.18"/>
-  <line x1="24" y1="275" x2="776" y2="275" stroke="#9A3412" stroke-width="3"/>
-
-  <!-- Left Crop Field -->
-  <rect x="35" y="235" width="130" height="40" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
-  <text x="100" y="260" text-anchor="middle" fill="#14532D" font-size="12.5" font-weight="bold">விளைநிலம் 1</text>
-
-  <!-- Left Bio-Fence Canopy (Multi-tier) -->
-  <ellipse cx="220" cy="180" rx="52" ry="68" fill="#14532D"/>
-  <ellipse cx="185" cy="225" rx="34" ry="42" fill="#15803D"/>
-  <ellipse cx="255" cy="230" rx="30" ry="38" fill="#15803D"/>
-  <rect x="215" y="220" width="10" height="55" fill="#78350F"/>
-  <text x="220" y="168" text-anchor="middle" fill="#FFFBEB" font-size="11.5" font-weight="bold">அடர்ந்த</text>
-  <text x="220" y="185" text-anchor="middle" fill="#FFFBEB" font-size="11.5" font-weight="bold">உயிர்வேலி</text>
-  <text x="220" y="202" text-anchor="middle" fill="#D1FAE5" font-size="10">(கள்ளி, கிளுவை)</text>
-
-  <!-- Center Sunken Itteri Path -->
-  <path d="M 290 275 L 315 292 L 485 292 L 510 275" fill="#FEF3C7" stroke="#9A3412" stroke-width="2.5"/>
-  <rect x="315" y="150" width="170" height="115" rx="12" fill="#D1FAE5" opacity="0.55" stroke="#15803D" stroke-dasharray="5 4"/>
-  <text x="400" y="182" text-anchor="middle" fill="#14532D" font-size="13" font-weight="bold">நுண்ணுயிர் மண்டலம்</text>
-  <text x="400" y="200" text-anchor="middle" fill="#14532D" font-size="11.5">(Cool Micro-climate)</text>
-  <text x="400" y="224" text-anchor="middle" fill="#1F2937" font-size="11">• குளிர்ந்த நிழல் &amp; ஈரப்பதம்</text>
-  <text x="400" y="242" text-anchor="middle" fill="#1F2937" font-size="11">• பறவை, தேனீ வழித்தடம்</text>
-  <text x="400" y="315" text-anchor="middle" fill="#9A3412" font-size="12" font-weight="bold">இட்டேரி மண் பாதை &amp; மழைநீர் வடிகால்</text>
-
-  <!-- Right Bio-Fence Canopy (Multi-tier) -->
-  <ellipse cx="580" cy="180" rx="52" ry="68" fill="#14532D"/>
-  <ellipse cx="545" cy="230" rx="30" ry="38" fill="#15803D"/>
-  <ellipse cx="615" cy="225" rx="34" ry="42" fill="#15803D"/>
-  <rect x="575" y="220" width="10" height="55" fill="#78350F"/>
-  <text x="580" y="168" text-anchor="middle" fill="#FFFBEB" font-size="11.5" font-weight="bold">அடர்ந்த</text>
-  <text x="580" y="185" text-anchor="middle" fill="#FFFBEB" font-size="11.5" font-weight="bold">உயிர்வேலி</text>
-  <text x="580" y="202" text-anchor="middle" fill="#D1FAE5" font-size="10">(கற்றாழை, மரங்கள்)</text>
-
-  <!-- Right Crop Field -->
-  <rect x="635" y="235" width="130" height="40" rx="6" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
-  <text x="700" y="260" text-anchor="middle" fill="#14532D" font-size="12.5" font-weight="bold">விளைநிலம் 2</text>
-
-  <!-- Bottom Summary Strip -->
-  <rect x="24" y="360" width="752" height="44" rx="8" fill="#14532D"/>
-  <text x="400" y="387" text-anchor="middle" fill="#FFFBEB" font-size="12.5" font-weight="bold">
-    இருபுற உயிர்வேலி ➔ காற்றின் வேகம் குறைப்பு + மண் ஈரப்பதம் காத்தல் + நிலத்தடி நீர் செறிவூட்டல் + 30% மரக்கூரை இலக்கு
-  </text>
-</svg>
-```
+![Diagram: 02-itteri-microclimate](assets/svg/02-itteri-microclimate.svg)
 
 ### இட்டேரி எவ்வாறு செயல்படுகிறது? (செயல்பாட்டு விளக்கம்)
 

@@ -1,0 +1,117 @@
+<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans Tamil', sans-serif">
+  <!-- Background -->
+  <rect width="800" height="420" rx="16" fill="#FFFBEB" stroke="#14532D" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="20" y="16" width="760" height="46" rx="10" fill="#14532D"/>
+  <text x="400" y="45" text-anchor="middle" fill="#FFFBEB" font-size="14.5" font-weight="bold">
+    ஐந்திணை உயிர்வேலி அறிவியல் வரைபடம் (Ainthinai Bio-Fence Matrix)
+  </text>
+
+  <!-- 5 Landscape Columns -->
+  <!-- 1. KURINJI -->
+  <g transform="translate(22, 76)">
+    <rect width="142" height="278" rx="12" fill="#FFFFFF" stroke="#14532D" stroke-width="2"/>
+    <rect width="142" height="42" rx="10" fill="#14532D"/>
+    <text x="71" y="26" text-anchor="middle" fill="#FFFBEB" font-size="14" font-weight="bold">1. குறிஞ்சி</text>
+    <text x="71" y="62" text-anchor="middle" fill="#15803D" font-size="11" font-weight="bold">மலை &amp; மலைச்சரிவு</text>
+    <line x1="12" y1="72" x2="130" y2="72" stroke="#D1FAE5" stroke-width="1.5"/>
+    <text x="71" y="92" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">மண் &amp; நீர்:</text>
+    <text x="71" y="108" text-anchor="middle" fill="#1F2937" font-size="10.5">சரளை மண், 15-30%</text>
+    <text x="71" y="122" text-anchor="middle" fill="#1F2937" font-size="10.5">சாய்வு, அதிக மழை</text>
+    <text x="71" y="148" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">அச்சுறுத்தல்:</text>
+    <text x="71" y="164" text-anchor="middle" fill="#1F2937" font-size="10.5">யானை, காட்டுப்பன்றி,</text>
+    <text x="71" y="178" text-anchor="middle" fill="#1F2937" font-size="10.5">மண் அரிப்பு</text>
+    <rect x="8" y="194" width="126" height="74" rx="8" fill="#DCFCE7"/>
+    <text x="71" y="212" text-anchor="middle" fill="#14532D" font-size="10.5" font-weight="bold">முள் மூங்கில், யானைக்</text>
+    <text x="71" y="228" text-anchor="middle" fill="#14532D" font-size="10.5" font-weight="bold">கற்றாழை, கள்ளி,</text>
+    <text x="71" y="244" text-anchor="middle" fill="#15803D" font-size="10.5" font-weight="bold">எலுமிச்சைப் புல்,</text>
+    <text x="71" y="260" text-anchor="middle" fill="#15803D" font-size="10.5" font-weight="bold">தேனீ வேலி</text>
+  </g>
+
+  <!-- 2. MULLAI -->
+  <g transform="translate(175, 76)">
+    <rect width="142" height="278" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+    <rect width="142" height="42" rx="10" fill="#15803D"/>
+    <text x="71" y="26" text-anchor="middle" fill="#FFFBEB" font-size="14" font-weight="bold">2. முல்லை</text>
+    <text x="71" y="62" text-anchor="middle" fill="#15803D" font-size="11" font-weight="bold">காடு &amp; மேய்ச்சல் நிலம்</text>
+    <line x1="12" y1="72" x2="130" y2="72" stroke="#D1FAE5" stroke-width="1.5"/>
+    <text x="71" y="92" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">மண் &amp; நீர்:</text>
+    <text x="71" y="108" text-anchor="middle" fill="#1F2937" font-size="10.5">செம்மண், மிதமான</text>
+    <text x="71" y="122" text-anchor="middle" fill="#1F2937" font-size="10.5">மழை &amp; கிணற்று நீர்</text>
+    <text x="71" y="148" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">அச்சுறுத்தல்:</text>
+    <text x="71" y="164" text-anchor="middle" fill="#1F2937" font-size="10.5">ஆடு, மாடு, மான்,</text>
+    <text x="71" y="178" text-anchor="middle" fill="#1F2937" font-size="10.5">மயில் &amp; பலத்த காற்று</text>
+    <rect x="8" y="194" width="126" height="74" rx="8" fill="#DCFCE7"/>
+    <text x="71" y="212" text-anchor="middle" fill="#14532D" font-size="10.5" font-weight="bold">கிளுவை, மருதாணி,</text>
+    <text x="71" y="228" text-anchor="middle" fill="#14532D" font-size="10.5" font-weight="bold">கழற்சிக்காய்,</text>
+    <text x="71" y="244" text-anchor="middle" fill="#15803D" font-size="10.5" font-weight="bold">மலைவேம்பு, அகத்தி,</text>
+    <text x="71" y="260" text-anchor="middle" fill="#15803D" font-size="10.5" font-weight="bold">கொடுக்காப்புளி</text>
+  </g>
+
+  <!-- 3. MARUTHAM -->
+  <g transform="translate(328, 76)">
+    <rect width="142" height="278" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+    <rect width="142" height="42" rx="10" fill="#166534"/>
+    <text x="71" y="26" text-anchor="middle" fill="#FFFBEB" font-size="14" font-weight="bold">3. மருதம்</text>
+    <text x="71" y="62" text-anchor="middle" fill="#15803D" font-size="11" font-weight="bold">வயல் &amp; ஆற்றுப் பாசனம்</text>
+    <line x1="12" y1="72" x2="130" y2="72" stroke="#D1FAE5" stroke-width="1.5"/>
+    <text x="71" y="92" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">மண் &amp; நீர்:</text>
+    <text x="71" y="108" text-anchor="middle" fill="#1F2937" font-size="10.5">வண்டல், களிமண்,</text>
+    <text x="71" y="122" text-anchor="middle" fill="#1F2937" font-size="10.5">அதிக நீர் தேங்கும்</text>
+    <text x="71" y="148" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">அச்சுறுத்தல்:</text>
+    <text x="71" y="164" text-anchor="middle" fill="#1F2937" font-size="10.5">பயிர்ப் பூச்சிகள், எலி,</text>
+    <text x="71" y="178" text-anchor="middle" fill="#1F2937" font-size="10.5">வேர் அழுகல் அபாயம்</text>
+    <rect x="8" y="194" width="126" height="74" rx="8" fill="#DCFCE7"/>
+    <text x="71" y="212" text-anchor="middle" fill="#14532D" font-size="10.5" font-weight="bold">நொச்சி, ஆடாதோடை,</text>
+    <text x="71" y="228" text-anchor="middle" fill="#14532D" font-size="10.5" font-weight="bold">கிளைரிசிடியா (உரம்),</text>
+    <text x="71" y="244" text-anchor="middle" fill="#15803D" font-size="10.5" font-weight="bold">பூவரசு, துளசி,</text>
+    <text x="71" y="260" text-anchor="middle" fill="#15803D" font-size="10.5" font-weight="bold">செம்பருத்தி</text>
+  </g>
+
+  <!-- 4. NEITHAL -->
+  <g transform="translate(481, 76)">
+    <rect width="142" height="278" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+    <rect width="142" height="42" rx="10" fill="#0F766E"/>
+    <text x="71" y="26" text-anchor="middle" fill="#FFFBEB" font-size="14" font-weight="bold">4. நெய்தல்</text>
+    <text x="71" y="62" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="bold">கடல் &amp; உவர் நிலம்</text>
+    <line x1="12" y1="72" x2="130" y2="72" stroke="#CCFBF1" stroke-width="1.5"/>
+    <text x="71" y="92" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">மண் &amp; நீர்:</text>
+    <text x="71" y="108" text-anchor="middle" fill="#1F2937" font-size="10.5">மணல், உவர் மண்,</text>
+    <text x="71" y="122" text-anchor="middle" fill="#1F2937" font-size="10.5">உப்புக் காற்று &amp; நீர்</text>
+    <text x="71" y="148" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">அச்சுறுத்தல்:</text>
+    <text x="71" y="164" text-anchor="middle" fill="#1F2937" font-size="10.5">புயல் காற்று, பயிர்</text>
+    <text x="71" y="178" text-anchor="middle" fill="#1F2937" font-size="10.5">கருகுதல், கடல் அரிப்பு</text>
+    <rect x="8" y="194" width="126" height="74" rx="8" fill="#CCFBF1"/>
+    <text x="71" y="212" text-anchor="middle" fill="#134E4A" font-size="10.5" font-weight="bold">சவுக்கு, பனை மரம்,</text>
+    <text x="71" y="228" text-anchor="middle" fill="#134E4A" font-size="10.5" font-weight="bold">தாழை, புன்னை மரம்,</text>
+    <text x="71" y="244" text-anchor="middle" fill="#0F766E" font-size="10.5" font-weight="bold">நொச்சி (புயல் &amp; உப்புக்</text>
+    <text x="71" y="260" text-anchor="middle" fill="#0F766E" font-size="10.5" font-weight="bold">காற்றுத் தடுப்பான்)</text>
+  </g>
+
+  <!-- 5. PAALAI -->
+  <g transform="translate(634, 76)">
+    <rect width="144" height="278" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+    <rect width="144" height="42" rx="10" fill="#9A3412"/>
+    <text x="72" y="26" text-anchor="middle" fill="#FFFBEB" font-size="14" font-weight="bold">5. பாலை</text>
+    <text x="72" y="62" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">வறண்ட &amp; தரிசு நிலம்</text>
+    <line x1="12" y1="72" x2="132" y2="72" stroke="#FEF3C7" stroke-width="1.5"/>
+    <text x="72" y="92" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">மண் &amp; நீர்:</text>
+    <text x="72" y="108" text-anchor="middle" fill="#1F2937" font-size="10.5">கரிசல், சுண்ணாம்பு,</text>
+    <text x="72" y="122" text-anchor="middle" fill="#1F2937" font-size="10.5">கடும் வறட்சி (&lt;500mm)</text>
+    <text x="72" y="148" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="bold">அச்சுறுத்தல்:</text>
+    <text x="72" y="164" text-anchor="middle" fill="#1F2937" font-size="10.5">தண்ணீர் பற்றாக்குறை,</text>
+    <text x="72" y="178" text-anchor="middle" fill="#1F2937" font-size="10.5">தீ, மேய்ச்சல் மாடுகள்</text>
+    <rect x="8" y="194" width="128" height="74" rx="8" fill="#FEF3C7"/>
+    <text x="72" y="212" text-anchor="middle" fill="#9A3412" font-size="10.5" font-weight="bold">சதுரக்கள்ளி, திருகுகள்ளி,</text>
+    <text x="72" y="228" text-anchor="middle" fill="#9A3412" font-size="10.5" font-weight="bold">சோற்றுக்கற்றாழை,</text>
+    <text x="72" y="244" text-anchor="middle" fill="#78350F" font-size="10.5" font-weight="bold">வேம்பு, இருப்பை,</text>
+    <text x="72" y="260" text-anchor="middle" fill="#78350F" font-size="10.5" font-weight="bold">இலந்தை, கருவேலம்</text>
+  </g>
+
+  <!-- Bottom Guardrail Banner -->
+  <rect x="22" y="366" width="756" height="40" rx="8" fill="#9A3412"/>
+  <text x="400" y="391" text-anchor="middle" fill="#FFFBEB" font-size="12" font-weight="bold">
+    எச்சரிக்கை விதி: நீர் தேங்கும் மருத நிலத்தில் கள்ளி/மருதாணி நடக் கூடாது (வேர் அழுகும்) • சீமைக் கருவேலத்தை முற்றிலும் தவிர்க்கவும்
+  </text>
+</svg>

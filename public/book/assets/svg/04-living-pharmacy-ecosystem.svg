@@ -1,0 +1,68 @@
+<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans Tamil', sans-serif">
+  <!-- Background -->
+  <rect width="800" height="420" rx="16" fill="#FFFBEB" stroke="#15803D" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="24" y="16" width="752" height="46" rx="10" fill="#14532D"/>
+  <text x="400" y="45" text-anchor="middle" fill="#FFFBEB" font-size="14.5" font-weight="bold">
+    வேலியே மருந்தகம் &amp; பல்லுயிர்ச் சோலை — 5-இன்-1 சூழலியல் வலைப்பின்னல்
+  </text>
+
+  <!-- Connecting Lines from Center Hub -->
+  <line x1="400" y1="220" x2="155" y2="125" stroke="#15803D" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <line x1="400" y1="220" x2="645" y2="125" stroke="#15803D" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <line x1="400" y1="220" x2="145" y2="305" stroke="#9A3412" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <line x1="400" y1="220" x2="655" y2="305" stroke="#D97706" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <line x1="400" y1="220" x2="400" y2="335" stroke="#0F766E" stroke-width="2.5" stroke-dasharray="5 4"/>
+
+  <!-- Center Hub -->
+  <circle cx="400" cy="215" r="76" fill="#14532D" stroke="#D97706" stroke-width="3.5"/>
+  <text x="400" y="202" text-anchor="middle" fill="#FFFBEB" font-size="15" font-weight="bold">உயிர்வேலி</text>
+  <text x="400" y="222" text-anchor="middle" fill="#D1FAE5" font-size="11.5">(Self-Contained</text>
+  <text x="400" y="238" text-anchor="middle" fill="#D1FAE5" font-size="11.5">Ecosystem)</text>
+
+  <!-- Node 1: Top Left - Siddha Pharmacy -->
+  <g transform="translate(36, 78)">
+    <rect width="235" height="92" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+    <text x="118" y="24" text-anchor="middle" fill="#14532D" font-size="13" font-weight="bold">1. சித்த மருத்துவமனை</text>
+    <text x="118" y="45" text-anchor="middle" fill="#1F2937" font-size="11">தென்காசி ஆய்வில் 111 மூலிகைகள்:</text>
+    <text x="118" y="63" text-anchor="middle" fill="#1F2937" font-size="11">பிரண்டை, சீந்தில், வேலிப்பருத்தி,</text>
+    <text x="118" y="80" text-anchor="middle" fill="#1F2937" font-size="11">ஆடாதோடை, கழற்சிக்காய்</text>
+  </g>
+
+  <!-- Node 2: Top Right - Bio-Pesticide (NNA) -->
+  <g transform="translate(529, 78)">
+    <rect width="235" height="92" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+    <text x="118" y="24" text-anchor="middle" fill="#14532D" font-size="13" font-weight="bold">2. NNA பூச்சிவிரட்டி மையம்</text>
+    <text x="118" y="45" text-anchor="middle" fill="#1F2937" font-size="11">வேம்பு + நொச்சி + ஆடாதோடை</text>
+    <text x="118" y="63" text-anchor="middle" fill="#1F2937" font-size="11">15% கரைசல் ➔ புகையான் 70.2%</text>
+    <text x="118" y="80" text-anchor="middle" fill="#1F2937" font-size="11">கட்டுப்பாடு; நன்மைப் பூச்சி காப்பு</text>
+  </g>
+
+  <!-- Node 3: Bottom Left - Bee Fencing -->
+  <g transform="translate(36, 265)">
+    <rect width="225" height="92" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+    <text x="112" y="24" text-anchor="middle" fill="#9A3412" font-size="13" font-weight="bold">3. தேனீ வேலி (Bee-Fence)</text>
+    <text x="112" y="45" text-anchor="middle" fill="#1F2937" font-size="11">வேலியில் தேனீப் பெட்டிகள் ➔</text>
+    <text x="112" y="63" text-anchor="middle" fill="#1F2937" font-size="11">யானைகளைக் காயமின்றி விரட்டி,</text>
+    <text x="112" y="80" text-anchor="middle" fill="#1F2937" font-size="11">சுத்தமான தேன் வருமானம் தரும்</text>
+  </g>
+
+  <!-- Node 4: Bottom Center - Vector Control -->
+  <g transform="translate(285, 312)">
+    <rect width="230" height="86" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+    <text x="115" y="24" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="bold">4. கொசு &amp; நோய் தடுப்பு</text>
+    <text x="115" y="45" text-anchor="middle" fill="#1F2937" font-size="11">வேம்பு, நொச்சி, காட்டாமணக்கு,</text>
+    <text x="115" y="63" text-anchor="middle" fill="#1F2937" font-size="11">துளசி ➔ கொசு உற்பத்தி குறைப்பு &amp;</text>
+    <text x="115" y="79" text-anchor="middle" fill="#1F2937" font-size="11">தூசி வடிகட்டுதல் (Pocha, 2026)</text>
+  </g>
+
+  <!-- Node 5: Bottom Right - Predator Sanctuary -->
+  <g transform="translate(539, 265)">
+    <rect width="225" height="92" rx="12" fill="#FFFFFF" stroke="#9A3412" stroke-width="2"/>
+    <text x="112" y="24" text-anchor="middle" fill="#9A3412" font-size="13" font-weight="bold">5. இயற்கை எதிரிகள் சரணாலயம்</text>
+    <text x="112" y="45" text-anchor="middle" fill="#1F2937" font-size="11">நரி, காட்டுப் பூனை, ஆந்தை, பாம்பு</text>
+    <text x="112" y="63" text-anchor="middle" fill="#1F2937" font-size="11">வாழிடம் ➔ மயில் &amp; எலி கட்டுப்பாடு;</text>
+    <text x="112" y="80" text-anchor="middle" fill="#1F2937" font-size="11">பறவை எச்சம் மூலம் இயற்கை உரம்</text>
+  </g>
+</svg>

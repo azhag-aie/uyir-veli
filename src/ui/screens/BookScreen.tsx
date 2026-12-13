@@ -97,6 +97,11 @@ interface RawListItem {
   text: string;
 }
 
+const rawBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+const BOOK_BASE_PATH =
+  rawBasePath && rawBasePath !== '/' ? rawBasePath.replace(/\/+$/, '') : '';
+const IMAGE_LINE_RE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
+
 const CHAPTER_INDEX_BY_FILE = new Map<string, number>(
   CHAPTERS.map((chapter, index) => [chapter.file, index])
 );
@@ -145,7 +150,7 @@ function renderInline(
 
     if (token.startsWith('**') || token.startsWith('__')) {
       nodes.push(
-        <strong key={key} className="font-bold text-stone-900">
+        <strong key={key} className="font-bold text-ink">
           {renderInline(token.slice(2, -2), key, ctx)}
         </strong>
       );
@@ -153,7 +158,7 @@ function renderInline(
       nodes.push(
         <code
           key={key}
-          className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[0.85em] text-earth"
+          className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[0.85em] text-earth"
         >
           {token.slice(1, -1)}
         </code>
@@ -172,7 +177,7 @@ function renderInline(
               key={key}
               type="button"
               onClick={() => ctx.onSelectChapter(chapterIndex)}
-              className="font-semibold text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand"
+              className="cursor-pointer font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
             >
               {labelNode}
             </button>
@@ -185,7 +190,7 @@ function renderInline(
               href={href.trim()}
               target={external ? '_blank' : undefined}
               rel={external ? 'noopener noreferrer' : undefined}
-              className="font-semibold text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand"
+              className="font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
             >
               {labelNode}
             </a>
@@ -202,7 +207,7 @@ function renderInline(
       }
     } else {
       nodes.push(
-        <em key={key} className="italic text-stone-700">
+        <em key={key} className="italic text-ink-secondary">
           {renderInline(token.slice(1, -1), key, ctx)}
         </em>
       );
@@ -296,8 +301,35 @@ function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode
       continue;
     }
 
-    // Fenced code block
+    // Image line (![alt](src))
+    const imageMatch = IMAGE_LINE_RE.exec(line);
+    if (imageMatch) {
+      const [, alt, rawSrc] = imageMatch;
+      const src = rawSrc.startsWith('assets/')
+        ? `${BOOK_BASE_PATH}/book/${rawSrc}`
+        : rawSrc.startsWith('/')
+          ? `${BOOK_BASE_PATH}${rawSrc}`
+          : rawSrc;
+      blocks.push(
+        <figure
+          key={`b${key++}`}
+          className="my-5 overflow-hidden rounded-xl sm:rounded-2xl border border-subtle bg-white p-1.5 sm:p-2"
+        >
+          <img
+            src={src}
+            alt={alt || 'Diagram'}
+            loading="lazy"
+            className="w-full h-auto max-w-full"
+          />
+        </figure>
+      );
+      i += 1;
+      continue;
+    }
+
+    // Fenced code block (render ```svg blocks as safe inline SVG diagrams)
     if (line.startsWith('```')) {
+      const langTag = line.slice(3).trim().toLowerCase();
       const code: string[] = [];
       i += 1;
       while (i < lines.length && !lines[i].trim().startsWith('```')) {
@@ -305,20 +337,41 @@ function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode
         i += 1;
       }
       i += 1;
-      blocks.push(
-        <pre
-          key={`b${key++}`}
-          className="my-4 overflow-x-auto rounded-xl border border-stone-200 bg-stone-50 p-4 text-xs leading-relaxed text-stone-800"
-        >
-          <code>{code.join('\n')}</code>
-        </pre>
-      );
+      const rawContent = code.join('\n');
+      if (langTag === 'svg' && rawContent.trim().startsWith('<svg')) {
+        const sanitizedSvg = rawContent
+          .replace(/<script[\s\S]*?<\/script>/gi, '')
+          .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sanitizedSvg)}`;
+        blocks.push(
+          <figure
+            key={`b${key++}`}
+            className="my-5 overflow-hidden rounded-xl sm:rounded-2xl border border-subtle bg-white p-1.5 sm:p-2"
+          >
+            <img
+              src={dataUri}
+              alt="Diagram"
+              loading="lazy"
+              className="w-full h-auto max-w-full"
+            />
+          </figure>
+        );
+      } else {
+        blocks.push(
+          <pre
+            key={`b${key++}`}
+            className="my-4 overflow-x-auto rounded-xl border border-subtle bg-secondary p-4 text-xs leading-relaxed text-ink"
+          >
+            <code>{rawContent}</code>
+          </pre>
+        );
+      }
       continue;
     }
 
     // Horizontal rule
     if (HR_RE.test(line)) {
-      blocks.push(<hr key={`b${key++}`} className="my-6 border-stone-200" />);
+      blocks.push(<hr key={`b${key++}`} className="my-6 border-subtle" />);
       i += 1;
       continue;
     }
@@ -330,12 +383,12 @@ function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode
       const content = renderInline(heading[2], `h${key}`, ctx);
       const className =
         level === 1
-          ? 'mt-2 mb-4 text-xl sm:text-2xl font-bold tracking-tight text-stone-900 leading-snug'
+          ? 'mt-2 mb-4 text-xl sm:text-2xl font-bold tracking-tight text-ink leading-snug'
           : level === 2
-            ? 'mt-8 mb-3 border-l-4 border-brand pl-3 text-lg sm:text-xl font-bold text-stone-900 leading-snug'
+            ? 'mt-8 mb-3 border-l-4 border-accent pl-3 text-lg sm:text-xl font-bold text-ink leading-snug'
             : level === 3
-              ? 'mt-6 mb-2 text-base font-bold text-brand'
-              : 'mt-5 mb-2 text-sm font-bold text-stone-800';
+              ? 'mt-6 mb-2 text-base font-bold text-accent'
+              : 'mt-5 mb-2 text-sm font-bold text-ink';
       blocks.push(
         React.createElement(
           `h${level}`,
@@ -361,15 +414,15 @@ function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode
       const header = parseTableRow(rows[0]);
       const body = rows.slice(2).map(parseTableRow);
       blocks.push(
-        <div key={`b${key++}`} className="my-5 overflow-x-auto rounded-xl border border-stone-200">
+        <div key={`b${key++}`} className="my-5 overflow-x-auto rounded-xl border border-subtle">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
-            <thead className="bg-surface-muted">
+            <thead className="bg-secondary">
               <tr>
                 {header.map((cell, cellIndex) => (
                   <th
                     key={cellIndex}
                     scope="col"
-                    className="border-b border-stone-200 px-3 py-2 font-bold text-stone-800"
+                    className="border-b border-subtle px-3 py-2 font-bold text-ink"
                   >
                     {renderInline(cell, `th${cellIndex}`, ctx)}
                   </th>
@@ -378,11 +431,11 @@ function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode
             </thead>
             <tbody>
               {body.map((row, rowIndex) => (
-                <tr key={rowIndex} className="odd:bg-white even:bg-surface/60">
+                <tr key={rowIndex} className="odd:bg-elevated even:bg-secondary/50">
                   {row.map((cell, cellIndex) => (
                     <td
                       key={cellIndex}
-                      className="border-b border-stone-100 px-3 py-2 align-top leading-relaxed text-stone-700"
+                      className="border-b border-subtle px-3 py-2 align-top leading-relaxed text-ink-secondary"
                     >
                       {renderInline(cell, `td${rowIndex}-${cellIndex}`, ctx)}
                     </td>
@@ -406,7 +459,7 @@ function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode
       blocks.push(
         <blockquote
           key={`b${key++}`}
-          className="my-4 rounded-r-xl border-l-4 border-turmeric bg-amber-50/60 px-4 py-3 text-sm leading-relaxed text-stone-700"
+          className="my-4 rounded-r-xl border-l-4 border-turmeric bg-amber-50/80 px-4 py-3 text-sm leading-relaxed text-stone-800"
         >
           {quoteLines
             .filter((quoteLine) => quoteLine.length > 0)
@@ -449,7 +502,7 @@ function renderMarkdown(markdown: string, ctx: MarkdownContext): React.ReactNode
       blocks.push(
         <p
           key={`b${key++}`}
-          className="my-3 text-sm sm:text-[15px] leading-relaxed text-stone-700"
+          className="my-3 text-sm sm:text-[15px] leading-relaxed text-ink-secondary"
         >
           {renderInline(paragraph.join(' '), `p${key}`, ctx)}
         </p>
@@ -549,17 +602,17 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
               type="button"
               onClick={() => goToChapter(index)}
               aria-current={active ? 'page' : undefined}
-              className={`tactile-press flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs sm:text-sm transition-colors ${
+              className={`tactile-press cursor-pointer flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs sm:text-sm transition-colors ${
                 active
-                  ? 'bg-brand/10 font-bold text-brand'
-                  : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+                  ? 'bg-accent-subtle font-bold text-accent'
+                  : 'text-ink-secondary hover:bg-secondary hover:text-ink'
               }`}
             >
               <span
                 className={`mt-0.5 inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-bold ${
                   active
-                    ? 'bg-brand text-white'
-                    : 'bg-stone-100 text-stone-500'
+                    ? 'bg-accent text-white'
+                    : 'bg-secondary text-ink-muted'
                 }`}
                 aria-hidden="true"
               >
@@ -580,15 +633,15 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
           {t.book.subtitle}
         </p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
           {t.book.title}
         </h1>
       </header>
 
       <div className="mt-6 gap-8 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <div className="sticky top-24 rounded-2xl border border-stone-200 bg-white p-3">
-            <h2 className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+          <div className="sticky top-24 rounded-2xl border border-subtle bg-elevated p-3">
+            <h2 className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
               {t.book.chaptersHeading}
             </h2>
             {renderChapterButtons(false)}
@@ -606,20 +659,20 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
               aria-expanded={menuOpen}
-              className="tactile-press flex w-full items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-left text-sm font-semibold text-stone-800"
+              className="tactile-press cursor-pointer flex w-full items-center justify-between gap-3 rounded-xl border border-subtle bg-elevated px-3 py-2.5 text-left text-sm font-semibold text-ink"
             >
               <span className="min-w-0 truncate">
                 {activeChapter.id} · {activeChapter.title[lang]}
               </span>
               <ChevronDown
-                className={`h-4 w-4 shrink-0 text-stone-500 transition-transform ${
+                className={`h-4 w-4 shrink-0 text-ink-muted transition-transform ${
                   menuOpen ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
               />
             </button>
             {menuOpen && (
-              <div className="mt-2 rounded-xl border border-stone-200 bg-white p-2">
+              <div className="mt-2 rounded-xl border border-subtle bg-elevated p-2">
                 {renderChapterButtons(true)}
               </div>
             )}
@@ -627,7 +680,7 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
 
           <BookTopicIllustration topic={activeChapter.id} />
 
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-stone-500">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted">
             {format(t.book.chapterCount, {
               current: activeIndex + 1,
               total: CHAPTERS.length,
@@ -637,9 +690,9 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
           {loading && (
             <div
               role="status"
-              className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-6 text-sm text-stone-600"
+              className="flex items-center gap-2 rounded-xl border border-subtle bg-elevated px-4 py-6 text-sm text-ink-secondary"
             >
-              <Loader2 className="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
+              <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
               {t.book.loading}
             </div>
           )}
@@ -650,7 +703,7 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
               <button
                 type="button"
                 onClick={() => setReloadToken((token) => token + 1)}
-                className="mt-3 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-800 hover:border-red-500"
+                className="cursor-pointer mt-3 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-800 hover:border-red-500"
               >
                 {t.book.retry}
               </button>
@@ -663,13 +716,13 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
 
           <nav
             aria-label={t.book.chaptersHeading}
-            className="mt-10 flex items-center justify-between gap-3 border-t border-stone-200 pt-5"
+            className="mt-10 flex items-center justify-between gap-3 border-t border-subtle pt-5"
           >
             <button
               type="button"
               onClick={() => goToChapter(activeIndex - 1)}
               disabled={activeIndex === 0}
-              className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+              className="tactile-press cursor-pointer inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-subtle bg-elevated px-3 py-2 text-xs font-semibold text-ink hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               {t.book.prevChapter}
@@ -678,7 +731,7 @@ export const BookScreen: React.FC<BookScreenProps> = ({ lang, t, format }) => {
               type="button"
               onClick={() => goToChapter(activeIndex + 1)}
               disabled={activeIndex === CHAPTERS.length - 1}
-              className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+              className="tactile-press cursor-pointer inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-subtle bg-elevated px-3 py-2 text-xs font-semibold text-ink hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
             >
               {t.book.nextChapter}
               <ChevronRight className="h-4 w-4" aria-hidden="true" />

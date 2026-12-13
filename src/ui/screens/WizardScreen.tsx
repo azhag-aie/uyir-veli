@@ -234,29 +234,29 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
   return (
     <main className="mx-auto max-w-4xl px-4 sm:px-6 py-6 sm:py-10 pb-28 sm:pb-12">
       {/* Context Strip & Step Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-stone-200">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-subtle">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onBackHome}
-            className="tactile-press inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-brand min-h-[40px]"
+            className="tactile-press cursor-pointer inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-accent min-h-[40px]"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>{t.wizard.backToHome}</span>
           </button>
-          <span className="text-stone-300" aria-hidden="true">
+          <span className="text-strong" aria-hidden="true">
             /
           </span>
           <div className="text-sm">
             {selectedThinaiMeta ? (
-              <span className="font-semibold text-stone-900">
+              <span className="font-semibold text-ink">
                 {lang === 'ta'
                   ? selectedThinaiMeta.tamil_name
                   : selectedThinaiMeta.english_name}
               </span>
             ) : (
               inferredThinaiMeta && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-earth/30 bg-earth/8 px-3 py-1 text-xs font-semibold text-earth">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-earth/30 bg-earth/10 px-3 py-1 text-xs font-semibold text-earth">
                   <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>
                     {t.wizard.detectedThinaiLabel}:{' '}
@@ -274,17 +274,17 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
         <div
           role="tablist"
           aria-label={t.wizard.wizardStepsAria}
-          className="inline-flex items-center rounded-lg border border-stone-200 bg-white p-1"
+          className="inline-flex items-center rounded-lg border border-subtle bg-elevated p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={step === 1}
             onClick={() => goToStep(1)}
-            className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap min-h-[36px] ${
+            className={`cursor-pointer px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap min-h-[36px] ${
               step === 1
-                ? 'bg-brand text-white'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'bg-accent text-white'
+                : 'text-ink-secondary hover:text-ink'
             }`}
           >
             {t.wizard.step1Label}
@@ -294,10 +294,10 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
             role="tab"
             aria-selected={step === 2}
             onClick={() => goToStep(2)}
-            className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap min-h-[36px] ${
+            className={`cursor-pointer px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap min-h-[36px] ${
               step === 2
-                ? 'bg-brand text-white'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'bg-accent text-white'
+                : 'text-ink-secondary hover:text-ink'
             }`}
           >
             {t.wizard.step2Label}
@@ -312,11 +312,11 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
           <section aria-labelledby="soil-heading">
             <h1
               id="soil-heading"
-              className="text-lg sm:text-xl font-bold text-stone-900"
+              className="text-lg sm:text-xl font-bold text-ink"
             >
               {t.wizard.soilHeading}
             </h1>
-            <p className="mt-1 text-sm text-stone-600">{t.wizard.soilHint}</p>
+            <p className="mt-1 text-sm text-ink-secondary">{t.wizard.soilHint}</p>
 
             <div
               role="radiogroup"
@@ -334,10 +334,10 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                     role="radio"
                     aria-checked={selected}
                     onClick={() => onChange({ ...value, soil: soil.id })}
-                    className={`tactile-press flex items-start gap-3.5 text-left rounded-xl border p-4 min-h-[84px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                    className={`tactile-press cursor-pointer flex items-start gap-3.5 text-left rounded-xl border p-4 min-h-[84px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       selected
-                        ? 'border-brand bg-emerald-50/40 ring-1 ring-brand'
-                        : 'border-stone-200 bg-white hover:border-stone-400'
+                        ? 'border-accent bg-accent-subtle/40 ring-1 ring-accent'
+                        : 'border-subtle bg-elevated hover:border-strong'
                     }`}
                   >
                     <span
@@ -351,11 +351,11 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                         />
                       )}
                     </span>
-                    <div>
-                      <div className="text-sm font-bold text-stone-900">
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-ink">
                         {label}
                       </div>
-                      <div className="mt-0.5 text-xs text-stone-600 leading-relaxed">
+                      <div className="mt-0.5 text-xs text-ink-secondary leading-relaxed">
                         {desc}
                       </div>
                     </div>
@@ -369,11 +369,11 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
           <section aria-labelledby="water-heading">
             <h2
               id="water-heading"
-              className="text-lg sm:text-xl font-bold text-stone-900"
+              className="text-lg sm:text-xl font-bold text-ink"
             >
               {t.wizard.waterHeading}
             </h2>
-            <p className="mt-1 text-sm text-stone-600">{t.wizard.waterHint}</p>
+            <p className="mt-1 text-sm text-ink-secondary">{t.wizard.waterHint}</p>
 
             <div
               role="radiogroup"
@@ -389,28 +389,28 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                     role="radio"
                     aria-checked={selected}
                     onClick={() => onChange({ ...value, water: waterId })}
-                    className={`tactile-press flex items-start gap-3.5 text-left rounded-xl border p-4 min-h-[84px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                    className={`tactile-press cursor-pointer flex items-start gap-3.5 text-left rounded-xl border p-4 min-h-[84px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       selected
-                        ? 'border-brand bg-emerald-50/40 ring-1 ring-brand'
-                        : 'border-stone-200 bg-white hover:border-stone-400'
+                        ? 'border-accent bg-accent-subtle/40 ring-1 ring-accent'
+                        : 'border-subtle bg-elevated hover:border-strong'
                     }`}
                   >
-                    <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-stone-100 shrink-0">
+                    <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-secondary shrink-0">
                       {renderWaterIcon(waterId)}
                     </span>
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-stone-900">
+                        <span className="text-sm font-bold text-ink">
                           {t.water[waterId].label}
                         </span>
                         {selected && (
                           <Check
-                            className="w-4 h-4 text-brand shrink-0"
+                            className="w-4 h-4 text-accent shrink-0"
                             aria-hidden="true"
                           />
                         )}
                       </div>
-                      <p className="mt-0.5 text-xs text-stone-600 leading-relaxed">
+                      <p className="mt-0.5 text-xs text-ink-secondary leading-relaxed">
                         {t.water[waterId].desc}
                       </p>
                     </div>
@@ -421,11 +421,11 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
           </section>
 
           {/* Step 1 Footer CTA */}
-          <div className="flex items-center justify-end pt-4 border-t border-stone-200">
+          <div className="flex items-center justify-end pt-4 border-t border-subtle">
             <button
               type="button"
               onClick={() => goToStep(2)}
-              className="tactile-press inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-brand-dark min-h-[48px] w-full sm:w-auto"
+              className="tactile-press cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-accent-hover min-h-[48px] w-full sm:w-auto"
             >
               <span>{t.wizard.nextStep}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -441,11 +441,11 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
           <section aria-labelledby="threats-heading">
             <h1
               id="threats-heading"
-              className="text-lg sm:text-xl font-bold text-stone-900"
+              className="text-lg sm:text-xl font-bold text-ink"
             >
               {t.wizard.threatsHeading}
             </h1>
-            <p className="mt-1 text-sm text-stone-600">
+            <p className="mt-1 text-sm text-ink-secondary">
               {t.wizard.threatsHint}
             </p>
 
@@ -458,10 +458,10 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleThreat(threat)}
-                    className={`tactile-press inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium min-h-[48px] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                    className={`tactile-press cursor-pointer inline-flex items-center gap-2 rounded-xl border px-3.5 sm:px-4 py-2.5 text-sm font-medium min-h-[48px] max-w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       selected
-                        ? 'border-brand bg-brand text-white'
-                        : 'border-stone-300 bg-white text-stone-800 hover:border-brand'
+                        ? 'border-accent bg-accent text-white'
+                        : 'border-strong bg-elevated text-ink hover:border-accent'
                     }`}
                   >
                     {renderThreatIcon(threat)}
@@ -474,7 +474,7 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
             {touchedSubmit && !hasThreats && (
               <p
                 role="alert"
-                className="mt-2.5 text-sm font-medium text-red-700"
+                className="mt-2.5 text-sm font-medium text-red-600"
               >
                 {t.wizard.errorNoThreat}
               </p>
@@ -485,11 +485,11 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
           <section aria-labelledby="benefits-heading">
             <h2
               id="benefits-heading"
-              className="text-lg sm:text-xl font-bold text-stone-900"
+              className="text-lg sm:text-xl font-bold text-ink"
             >
               {t.wizard.benefitsHeading}
             </h2>
-            <p className="mt-1 text-sm text-stone-600">
+            <p className="mt-1 text-sm text-ink-secondary">
               {t.wizard.benefitsHint}
             </p>
 
@@ -502,13 +502,13 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleBenefit(benefit)}
-                    className={`tactile-press inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium min-h-[44px] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                    className={`tactile-press cursor-pointer inline-flex items-center gap-2 rounded-xl border px-3.5 sm:px-4 py-2.5 text-sm font-medium min-h-[44px] max-w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       selected
                         ? 'border-earth bg-earth text-white'
-                        : 'border-stone-200 bg-white text-stone-700 hover:border-earth'
+                        : 'border-subtle bg-elevated text-ink-secondary hover:border-earth'
                     }`}
                   >
-                    {selected && <Check className="w-4 h-4" aria-hidden="true" />}
+                    {selected && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
                     <span>{t.benefits[benefit]}</span>
                   </button>
                 );
@@ -520,17 +520,17 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
           <section aria-labelledby="perimeter-heading">
             <h2
               id="perimeter-heading"
-              className="text-lg sm:text-xl font-bold text-stone-900"
+              className="text-lg sm:text-xl font-bold text-ink"
             >
               {t.wizard.perimeterHeading}
             </h2>
-            <p className="mt-1 text-sm text-stone-600">
+            <p className="mt-1 text-sm text-ink-secondary">
               {t.wizard.perimeterHint}
             </p>
 
-            <div className="mt-4 rounded-2xl border border-stone-200 bg-white p-5">
+            <div className="mt-4 rounded-2xl border border-subtle bg-elevated p-4 sm:p-5">
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <label htmlFor="perimeter-input" className="sr-only">
                     {t.wizard.perimeterHeading}
                   </label>
@@ -544,7 +544,7 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                     onChange={(e) => handlePerimeterInput(e.target.value)}
                     onBlur={() => setPerimeterTouched(true)}
                     placeholder="835"
-                    className="w-full rounded-xl border border-stone-300 bg-surface px-4 py-3 text-lg font-bold tabular-nums text-stone-900 focus:border-brand focus:bg-white focus:outline-none min-h-[48px]"
+                    className="w-full rounded-xl border border-strong bg-secondary px-4 py-3 text-lg font-bold tabular-nums text-ink focus:border-accent focus:bg-elevated focus:outline-none min-h-[48px]"
                   />
                 </div>
 
@@ -552,16 +552,16 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                 <div
                   role="group"
                   aria-label={t.wizard.perimeterUnitAria}
-                  className="inline-flex rounded-xl border border-stone-200 bg-stone-100 p-1 shrink-0"
+                  className="inline-flex rounded-xl border border-subtle bg-secondary p-1 shrink-0 self-start sm:self-auto"
                 >
                   <button
                     type="button"
                     aria-pressed={value.perimeter.unit === 'feet'}
                     onClick={() => handleUnitChange('feet')}
-                    className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[40px] ${
+                    className={`cursor-pointer px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[40px] ${
                       value.perimeter.unit === 'feet'
-                        ? 'bg-white text-stone-900 shadow-xs'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-elevated text-ink shadow-xs'
+                        : 'text-ink-secondary hover:text-ink'
                     }`}
                   >
                     {t.wizard.feet}
@@ -570,10 +570,10 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                     type="button"
                     aria-pressed={value.perimeter.unit === 'meters'}
                     onClick={() => handleUnitChange('meters')}
-                    className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[40px] ${
+                    className={`cursor-pointer px-4 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[40px] ${
                       value.perimeter.unit === 'meters'
-                        ? 'bg-white text-stone-900 shadow-xs'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-elevated text-ink shadow-xs'
+                        : 'text-ink-secondary hover:text-ink'
                     }`}
                   >
                     {t.wizard.meters}
@@ -586,21 +586,21 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => applyPresetFeet(835)}
-                  className="tactile-press rounded-lg border border-stone-200 bg-surface px-3 py-1.5 text-xs font-medium text-stone-700 hover:border-brand hover:text-brand min-h-[36px]"
+                  className="tactile-press cursor-pointer rounded-lg border border-subtle bg-secondary px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent min-h-[36px]"
                 >
                   {t.wizard.preset1Acre}
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPresetFeet(1180)}
-                  className="tactile-press rounded-lg border border-stone-200 bg-surface px-3 py-1.5 text-xs font-medium text-stone-700 hover:border-brand hover:text-brand min-h-[36px]"
+                  className="tactile-press cursor-pointer rounded-lg border border-subtle bg-secondary px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent min-h-[36px]"
                 >
                   {t.wizard.preset2Acre}
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPresetFeet(1867)}
-                  className="tactile-press rounded-lg border border-stone-200 bg-surface px-3 py-1.5 text-xs font-medium text-stone-700 hover:border-brand hover:text-brand min-h-[36px]"
+                  className="tactile-press cursor-pointer rounded-lg border border-subtle bg-secondary px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent min-h-[36px]"
                 >
                   {t.wizard.preset5Acre}
                 </button>
@@ -609,7 +609,7 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
               {(perimeterTouched || touchedSubmit) && !isValidPerimeter && (
                 <p
                   role="alert"
-                  className="mt-2.5 text-sm font-medium text-red-700"
+                  className="mt-2.5 text-sm font-medium text-red-600"
                 >
                   {t.wizard.errorPerimeter}
                 </p>
@@ -618,11 +618,11 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
           </section>
 
           {/* Step 2 Footer Actions (Sticky bottom bar on mobile for thumb reach) */}
-          <div className="sticky bottom-0 z-20 -mx-4 px-4 py-3 bg-surface/95 backdrop-blur-sm border-t border-stone-200 sm:static sm:mx-0 sm:px-0 sm:py-0 sm:pt-4 sm:bg-transparent sm:backdrop-blur-none flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="sticky bottom-0 z-20 -mx-4 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-primary/95 backdrop-blur-sm border-t border-subtle sm:static sm:mx-0 sm:px-0 sm:py-0 sm:pt-4 sm:bg-transparent sm:backdrop-blur-none flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => goToStep(1)}
-              className="tactile-press inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-stone-800 hover:bg-stone-50 min-h-[48px]"
+              className="tactile-press cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl border border-strong bg-elevated px-5 py-3 text-sm font-semibold text-ink hover:bg-secondary min-h-[48px]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>{t.wizard.prevStep}</span>
@@ -632,10 +632,10 @@ export const WizardScreen: React.FC<WizardScreenProps> = ({
               type="button"
               onClick={handleGenerateClick}
               aria-disabled={!canSubmit}
-              className={`tactile-press inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm sm:text-base font-semibold min-h-[48px] ${
+              className={`tactile-press cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm sm:text-base font-semibold min-h-[48px] ${
                 canSubmit
-                  ? 'bg-brand text-white hover:bg-brand-dark shadow-xs'
-                  : 'bg-stone-200 text-stone-700 hover:bg-stone-300'
+                  ? 'bg-accent text-white hover:bg-accent-hover shadow-xs'
+                  : 'bg-secondary text-ink-muted hover:bg-subtle'
               }`}
             >
               <span>{t.wizard.generateCta}</span>

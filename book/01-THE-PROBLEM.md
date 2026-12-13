@@ -39,74 +39,7 @@
 
 பயிர்களைப் பாதுகாக்க நவீன காலத்தில் முள் கம்பி வேலிகள் (Barbed Wire), சங்கிலி வலை வேலிகள் (Chain-Link Mesh), கற்குவியல் சுவர்கள் (Stone Walls) மற்றும் சூரிய மின்வேலிகள் (Solar Electric Fencing) ஆகியவை அறிமுகப்படுத்தப்பட்டன. ஆனால், இவை நிரந்தரத் தீர்வைத் தராமல் புதிய சிக்கல்களையே உருவாக்கியுள்ளன.
 
-**Target SVG File:** `book/assets/svg/01-problem-anatomy.svg`
-
-```svg
-<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans Tamil', sans-serif">
-  <!-- Background -->
-  <rect width="800" height="420" rx="16" fill="#FFFBEB" stroke="#9A3412" stroke-width="2"/>
-
-  <!-- Title -->
-  <rect x="24" y="18" width="752" height="48" rx="10" fill="#9A3412"/>
-  <text x="400" y="48" text-anchor="middle" fill="#FFFBEB" font-size="17" font-weight="bold">
-    வேலியற்ற நிலம் &amp; செயற்கை வேலிகளின் நச்சுச் சுழற்சி (The Vicious Cycle)
-  </text>
-
-  <!-- Central Warning Hub -->
-  <circle cx="400" cy="225" r="78" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
-  <text x="400" y="212" text-anchor="middle" fill="#9A3412" font-size="14" font-weight="bold">உழவர் வாழ்வாதார</text>
-  <text x="400" y="232" text-anchor="middle" fill="#9A3412" font-size="14" font-weight="bold">நெருக்கடி &amp;</text>
-  <text x="400" y="252" text-anchor="middle" fill="#1F2937" font-size="12" font-weight="bold">சூழலியல் இழப்பு</text>
-
-  <!-- Circular Arrows connecting the 4 quadrants -->
-  <path d="M 275 135 Q 400 95 525 135" fill="none" stroke="#9A3412" stroke-width="3" marker-end="url(#arrowRed)"/>
-  <path d="M 620 185 Q 655 235 620 285" fill="none" stroke="#9A3412" stroke-width="3" marker-end="url(#arrowRed)"/>
-  <path d="M 525 335 Q 400 375 275 335" fill="none" stroke="#9A3412" stroke-width="3" marker-end="url(#arrowRed)"/>
-  <path d="M 180 285 Q 145 235 180 185" fill="none" stroke="#9A3412" stroke-width="3" marker-end="url(#arrowRed)"/>
-
-  <defs>
-    <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L8,3 z" fill="#9A3412"/>
-    </marker>
-  </defs>
-
-  <!-- Top Left Card: Crop Damage -->
-  <g transform="translate(45, 92)">
-    <rect width="230" height="96" rx="12" fill="#FFFFFF" stroke="#9A3412" stroke-width="2"/>
-    <text x="115" y="26" text-anchor="middle" fill="#9A3412" font-size="13.5" font-weight="bold">1. 25%–100% பயிர் சேதம்</text>
-    <text x="115" y="48" text-anchor="middle" fill="#1F2937" font-size="11.5">யானை, காட்டுப்பன்றி, மயில் &amp;</text>
-    <text x="115" y="66" text-anchor="middle" fill="#1F2937" font-size="11.5">கால்நடைகள் பயிர்களை அழித்தல்;</text>
-    <text x="115" y="84" text-anchor="middle" fill="#1F2937" font-size="11.5">73.7% உழவர்கள் இரவுக் காவல்</text>
-  </g>
-
-  <!-- Top Right Card: High Cost & Failure -->
-  <g transform="translate(525, 92)">
-    <rect width="230" height="96" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
-    <text x="115" y="26" text-anchor="middle" fill="#9A3412" font-size="13.5" font-weight="bold">2. அதிக செலவு &amp; தோல்வி</text>
-    <text x="115" y="48" text-anchor="middle" fill="#1F2937" font-size="11.5">கம்பி வேலி / கல் சுவர் செலவு</text>
-    <text x="115" y="66" text-anchor="middle" fill="#1F2937" font-size="11.5">அதிகம்; ஆண் யானைகள் கிளை</text>
-    <text x="115" y="84" text-anchor="middle" fill="#1F2937" font-size="11.5">போட்டு மின்வேலியை உடைத்தல்</text>
-  </g>
-
-  <!-- Bottom Right Card: Micro-climate & Soil Loss -->
-  <g transform="translate(525, 278)">
-    <rect width="230" height="96" rx="12" fill="#FFFFFF" stroke="#14532D" stroke-width="2"/>
-    <text x="115" y="26" text-anchor="middle" fill="#14532D" font-size="13.5" font-weight="bold">3. மண் &amp; ஈரப்பத இழப்பு</text>
-    <text x="115" y="48" text-anchor="middle" fill="#1F2937" font-size="11.5">காற்றுத் தடுப்பான் இல்லாததால்</text>
-    <text x="115" y="66" text-anchor="middle" fill="#1F2937" font-size="11.5">மண் ஈரப்பதம் ஆவியாதல்;</text>
-    <text x="115" y="84" text-anchor="middle" fill="#1F2937" font-size="11.5">தழைஉரம், தீவனம் பூஜ்ஜியம்</text>
-  </g>
-
-  <!-- Bottom Left Card: Forest Degradation -->
-  <g transform="translate(45, 278)">
-    <rect width="230" height="96" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
-    <text x="115" y="26" text-anchor="middle" fill="#14532D" font-size="13.5" font-weight="bold">4. காடழிப்பு &amp; தவறான நடவு</text>
-    <text x="115" y="48" text-anchor="middle" fill="#1F2937" font-size="11.5">ஆண்டுக்கு 2–3 முறை காட்டு</text>
-    <text x="115" y="66" text-anchor="middle" fill="#1F2937" font-size="11.5">மரங்களை வெட்டி வேலி போடுதல்;</text>
-    <text x="115" y="84" text-anchor="middle" fill="#1F2937" font-size="11.5">சீமைக் கருவேலம் ஆக்கிரமிப்பு</text>
-  </g>
-</svg>
-```
+![Diagram: 01-problem-anatomy](assets/svg/01-problem-anatomy.svg)
 
 ### செயற்கை வேலிகளில் உள்ள 4 முக்கியக் குறைபாடுகள்:
 1. **தாங்க முடியாத ஆரம்ப முதலீடு:** ஒரு ஏக்கர் நிலத்தைச் சுற்றி இரும்புக் கம்பி வேலியோ, சங்கிலி வலையோ (Chain-link mesh) அல்லது கல் சுவரோ எழுப்புவதற்கு இலட்சக்கணக்கில் செலவாகிறது. வன எல்லைகளில் தடுப்புச் சுவர் கட்டுவதும், சேதமடைந்த சுவர்களைச் சீரமைப்பதும் அரசுக்கும் விவசாயிகளுக்கும் பெரும் நிதிச் சுமையாக உள்ளது.

@@ -8,6 +8,10 @@ import './globals.css';
 const rawBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const basePath =
   rawBasePath && rawBasePath !== '/' ? rawBasePath.replace(/\/+$/, '') : '';
+const scriptSrc =
+  process.env.NODE_ENV === 'production'
+    ? "'self' 'unsafe-inline'"
+    : "'self' 'unsafe-inline' 'unsafe-eval'";
 const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://azhagu-swe.github.io/uyir-veli'
 ).replace(/\/+$/, '');
@@ -19,7 +23,7 @@ const jsonLdGraph = {
       '@type': 'WebSite',
       '@id': `${siteUrl}/#website`,
       url: `${siteUrl}/`,
-      name: 'இட்டேரி — உயிர் வேலிகள் (Itteri — Uyir Veli)',
+      name: 'உயிர் வேலி (Uyir Veli)',
       inLanguage: ['ta', 'en'],
       description:
         'Ainthinai Bio-Fencing Knowledge Base & Recommendation Engine for Tamil Nadu Agroecology.',
@@ -32,7 +36,7 @@ const jsonLdGraph = {
     {
       '@type': 'Book',
       '@id': `${siteUrl}/#book`,
-      name: 'இட்டேரி — உயிர் வேலிகள் (Itteri — Uyir Veli): Ainthinai Bio-Fencing Field Manual',
+      name: 'உயிர் வேலி (Uyir Veli): Ainthinai Bio-Fencing Field Manual',
       inLanguage: ['ta', 'en'],
       dateModified: '2026-12-12',
       author: {
@@ -69,7 +73,7 @@ const jsonLdGraph = {
       mainEntity: [
         {
           '@type': 'Question',
-          name: 'What is Uyir Veli (உயிர் வேலி / Itteri) 3-tier bio-fencing?',
+          name: 'What is Uyir Veli (உயிர் வேலி) 3-tier bio-fencing?',
           acceptedAnswer: {
             '@type': 'Answer',
             text: 'Uyir Veli is a 3-tier living fence system rooted in Tamil Ainthinai agroecology: an Outer thorny defense layer (4-8 ft), a Core windbreak/timber layer (15-30 ft), and an Inner pest-repellent, fodder, and medicinal shrub layer.',
@@ -110,7 +114,7 @@ const jsonLdGraph = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${siteUrl}/`),
-  title: 'இட்டேரி — உயிர் வேலிகள் (Uyir Veli) — ஐந்திணை உயிர் வேலி பரிந்துரை செயலி',
+  title: 'உயிர் வேலி (Uyir Veli) — ஐந்திணை உயிர் வேலி பரிந்துரை செயலி',
   description:
     'Ainthinai Bio-Fencing Knowledge Base & Recommendation Engine for Tamil Nadu Agroecology. ஐந்திணை உயிர் வேலி வடிவமைப்பு & நடவுப் பட்டியல்.',
   alternates: {
@@ -123,7 +127,7 @@ export const metadata: Metadata = {
   },
   referrer: 'strict-origin-when-cross-origin',
   openGraph: {
-    title: 'இட்டேரி — உயிர் வேலிகள் (Uyir Veli)',
+    title: 'உயிர் வேலி (Uyir Veli)',
     description:
       'Ainthinai Bio-Fencing Knowledge Base & Recommendation Engine for Tamil Nadu Agroecology.',
     type: 'website',
@@ -134,7 +138,7 @@ export const metadata: Metadata = {
         url: `${basePath}/pwa-512x512.png`,
         width: 512,
         height: 512,
-        alt: 'இட்டேரி — உயிர் வேலிகள் (Itteri — Uyir Veli)',
+        alt: 'உயிர் வேலி (Uyir Veli)',
       },
     ],
   },
@@ -144,7 +148,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'இட்டேரி · உயிர் வேலி',
+    title: 'உயிர் வேலி',
   },
   icons: {
     icon: [{ url: `${basePath}/icon.svg`, type: 'image/svg+xml' }],
@@ -156,6 +160,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
   themeColor: '#1B5E20',
 };
 
@@ -165,7 +172,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <meta
           httpEquiv="Content-Security-Policy"
-          content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+          content={`default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests`}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

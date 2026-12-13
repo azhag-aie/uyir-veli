@@ -10,7 +10,7 @@ export default function HomePage() {
       <App />
       <noscript>
         <section aria-label="Uyir Veli Zero-JS Knowledge Summary">
-          <h1>இட்டேரி — உயிர் வேலிகள் (Itteri — Uyir Veli)</h1>
+          <h1>உயிர் வேலி (Uyir Veli)</h1>
           <p>
             Zero-backend, offline-first Tamil &amp; English Ainthinai Bio-Fencing
             Knowledge Base &amp; Bill of Materials (BOM) Recommendation Engine

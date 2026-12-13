@@ -35,7 +35,7 @@ export const SpeciesCard: React.FC<SpeciesCardProps> = React.memo(({
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((prev) => !prev)}
-        className="tactile-press w-full text-left p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-secondary/60 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-accent"
+        className="tactile-press cursor-pointer w-full text-left p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-secondary/60 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-accent"
       >
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
@@ -95,7 +95,7 @@ export const SpeciesCard: React.FC<SpeciesCardProps> = React.memo(({
           )}
         </div>
 
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 shrink-0 mt-1">
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-secondary shrink-0 mt-1">
           <span className="hidden sm:inline">
             {expanded ? t.dashboard.hideCare : t.dashboard.showCare}
           </span>
@@ -108,14 +108,14 @@ export const SpeciesCard: React.FC<SpeciesCardProps> = React.memo(({
       </button>
 
       {expanded && (
-        <div className="border-t border-stone-200 bg-surface/60 px-4 sm:px-5 py-4 space-y-4">
+        <div className="border-t border-subtle bg-secondary/60 px-4 sm:px-5 py-4 space-y-4">
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
-              <dt className="flex items-center gap-1.5 text-xs font-semibold text-stone-500">
-                <Sprout className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
+              <dt className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
+                <Sprout className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                 {t.dashboard.propagation}
               </dt>
-              <dd className="mt-1 text-stone-800 leading-relaxed">
+              <dd className="mt-1 text-ink leading-relaxed">
                 {lang === 'ta'
                   ? plant.planting_method.propagation_ta
                   : plant.planting_method.propagation_en}
@@ -123,25 +123,25 @@ export const SpeciesCard: React.FC<SpeciesCardProps> = React.memo(({
             </div>
 
             <div>
-              <dt className="flex items-center gap-1.5 text-xs font-semibold text-stone-500">
-                <Calendar className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
+              <dt className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
+                <Calendar className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                 {t.dashboard.bestSeasons}
               </dt>
-              <dd className="mt-1 text-stone-800">
+              <dd className="mt-1 text-ink">
                 {plant.planting_method.best_seasons.join(' · ')}
               </dd>
-              <dd className="mt-0.5 text-xs text-stone-500 tabular-nums">
+              <dd className="mt-0.5 text-xs text-ink-muted tabular-nums">
                 {t.dashboard.maturity}: {plant.challenges_and_care.maturity_months}{' '}
                 {t.dashboard.months}
               </dd>
             </div>
 
             <div className="sm:col-span-2">
-              <dt className="flex items-center gap-1.5 text-xs font-semibold text-stone-500">
+              <dt className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
                 <Scissors className="w-3.5 h-3.5 text-earth" aria-hidden="true" />
                 {t.dashboard.pruning}
               </dt>
-              <dd className="mt-1 text-stone-800 leading-relaxed">
+              <dd className="mt-1 text-ink leading-relaxed">
                 {lang === 'ta'
                   ? plant.challenges_and_care.pruning_frequency_ta
                   : plant.challenges_and_care.pruning_frequency_en}
@@ -149,20 +149,20 @@ export const SpeciesCard: React.FC<SpeciesCardProps> = React.memo(({
             </div>
 
             {(matched_threats.length > 0 || matched_benefits.length > 0) && (
-              <div className="sm:col-span-2 flex flex-wrap gap-4 pt-1 border-t border-stone-200/70">
+              <div className="sm:col-span-2 flex flex-wrap gap-4 pt-1 border-t border-subtle">
                 {matched_threats.length > 0 && (
                   <div>
-                    <dt className="text-xs font-semibold text-stone-500">
+                    <dt className="text-xs font-semibold text-ink-muted">
                       {t.dashboard.matchedGoals}
                     </dt>
-                    <dd className="mt-1 text-xs font-medium text-brand">
+                    <dd className="mt-1 text-xs font-medium text-accent">
                       {matched_threats.map((th) => t.threats[th]).join(' · ')}
                     </dd>
                   </div>
                 )}
                 {matched_benefits.length > 0 && (
                   <div>
-                    <dt className="text-xs font-semibold text-stone-500">
+                    <dt className="text-xs font-semibold text-ink-muted">
                       {t.dashboard.matchedBenefits}
                     </dt>
                     <dd className="mt-1 text-xs font-medium text-earth">
@@ -175,7 +175,7 @@ export const SpeciesCard: React.FC<SpeciesCardProps> = React.memo(({
           </dl>
 
           {/* Agronomic Warning Callout (All-around subtle hairline border) */}
-          <div className="rounded-lg border border-amber-300 bg-amber-50/80 p-3.5 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
+          <div className="rounded-lg border border-amber-300 bg-amber-50/90 p-3.5 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
             <AlertTriangle
               className="w-4 h-4 text-turmeric shrink-0 mt-0.5"
               aria-hidden="true"
@@ -191,12 +191,12 @@ export const SpeciesCard: React.FC<SpeciesCardProps> = React.memo(({
           </div>
 
           {/* Botanical & Academic References */}
-          <div className="pt-2 border-t border-stone-200/80">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-500">
+          <div className="pt-2 border-t border-subtle">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
               <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t.dashboard.references}</span>
             </div>
-            <ul className="mt-1.5 space-y-1 text-xs text-stone-600 list-disc pl-4">
+            <ul className="mt-1.5 space-y-1 text-xs text-ink-secondary list-disc pl-4">
               {plant.references.map((ref) => (
                 <li key={ref}>{ref}</li>
               ))}

@@ -413,7 +413,7 @@ export const CrossSectionDiagram: React.FC<CrossSectionDiagramProps> = React.mem
               key={key}
               type="button"
               onClick={() => onSelectLayer(key)}
-              className={`tactile-press text-left rounded-xl border p-4 min-h-[104px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`tactile-press cursor-pointer text-left rounded-xl border p-4 min-h-[104px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 isActive
                   ? borderActive + ' bg-secondary'
                   : 'border-subtle bg-elevated hover:border-strong'

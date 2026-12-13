@@ -36,7 +36,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
   return (
     <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12">
       {/* Editorial Hero Section */}
-      <section className="flex flex-col sm:flex-row sm:items-center gap-6 max-w-4xl">
+      <section className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left gap-5 sm:gap-6 max-w-4xl">
         <BrandLogo
           className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 drop-shadow-sm"
           label={t.app.title}
@@ -104,7 +104,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
                 key={id}
                 type="button"
                 onClick={() => onSelectThinai(id)}
-                className="tactile-press group flex flex-col justify-between text-left rounded-2xl border border-subtle bg-elevated p-5 sm:p-6 shadow-2xs hover:shadow-sm hover:border-accent hover:bg-accent-subtle/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-h-[210px]"
+                className="tactile-press cursor-pointer group flex flex-col justify-between text-left rounded-2xl border border-subtle bg-elevated p-5 sm:p-6 shadow-2xs hover:shadow-sm hover:border-accent hover:bg-accent-subtle/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-h-[210px]"
               >
                 <div>
                   <div className="flex items-start justify-between gap-4">
@@ -143,7 +143,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({
           <button
             type="button"
             onClick={() => onSelectThinai('Unknown')}
-            className="tactile-press group flex flex-col justify-between text-left rounded-2xl border border-dashed border-earth/60 bg-secondary p-5 sm:p-6 shadow-2xs hover:shadow-sm hover:border-accent hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-h-[210px]"
+            className="tactile-press cursor-pointer group flex flex-col justify-between text-left rounded-2xl border border-dashed border-earth/60 bg-secondary p-5 sm:p-6 shadow-2xs hover:shadow-sm hover:border-accent hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-h-[210px]"
           >
             <div>
               <div className="flex items-start justify-between gap-4">

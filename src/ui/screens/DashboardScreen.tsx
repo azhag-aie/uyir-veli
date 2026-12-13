@@ -62,9 +62,9 @@ function renderAlertStyle(alert: RegionalAlert) {
     };
   }
   return {
-    container: 'border-stone-300 bg-stone-100/80 text-stone-900',
-    icon: <Info className="w-5 h-5 text-brand shrink-0 mt-0.5" aria-hidden="true" />,
-    labelColor: 'text-brand',
+    container: 'border-subtle bg-secondary text-ink',
+    icon: <Info className="w-5 h-5 text-accent shrink-0 mt-0.5" aria-hidden="true" />,
+    labelColor: 'text-accent',
   };
 }
 
@@ -238,16 +238,16 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
               </p>
 
               {/* Clean unboxed farmer parameter summary */}
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-stone-600 tabular-nums">
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-ink-secondary tabular-nums">
                 <span>{t.soils[input.soil].label}</span>
-                <span className="text-stone-300" aria-hidden="true">
+                <span className="text-strong" aria-hidden="true">
                   ·
                 </span>
                 <span>{t.water[input.water].label}</span>
-                <span className="text-stone-300" aria-hidden="true">
+                <span className="text-strong" aria-hidden="true">
                   ·
                 </span>
-                <span className="font-semibold text-stone-900">
+                <span className="font-semibold text-ink">
                   {input.perimeter.value.toLocaleString('en-IN')}{' '}
                   {input.perimeter.unit === 'feet'
                     ? t.dashboard.feetUnit
@@ -261,11 +261,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
           </div>
 
           {/* Action Bar */}
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={triggerPrintBlueprint}
-              className="tactile-press inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark min-h-[44px] whitespace-nowrap"
+              className="tactile-press cursor-pointer col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover min-h-[44px] whitespace-nowrap"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
               <span>{t.dashboard.printPdf}</span>
@@ -274,7 +274,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
             <button
               type="button"
               onClick={onEditInputs}
-              className="tactile-press inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm font-medium text-stone-800 hover:border-brand hover:text-brand min-h-[44px] whitespace-nowrap"
+              className="tactile-press cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-xl border border-strong bg-elevated px-3.5 py-2.5 text-sm font-medium text-ink hover:border-accent hover:text-accent min-h-[44px] whitespace-nowrap"
             >
               <Pencil className="w-4 h-4" aria-hidden="true" />
               <span>{t.dashboard.editInputs}</span>
@@ -285,10 +285,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
               onClick={() => {
                 void handleSharePlan();
               }}
-              className="tactile-press inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-surface px-3.5 py-2.5 text-sm font-medium text-stone-700 hover:border-stone-400 min-h-[44px] whitespace-nowrap"
+              className="tactile-press cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle bg-secondary px-3.5 py-2.5 text-sm font-medium text-ink-secondary hover:border-strong hover:text-ink min-h-[44px] whitespace-nowrap"
             >
               {copiedLink ? (
-                <Check className="w-4 h-4 text-brand" aria-hidden="true" />
+                <Check className="w-4 h-4 text-accent" aria-hidden="true" />
               ) : (
                 <Share2 className="w-4 h-4" aria-hidden="true" />
               )}
@@ -300,7 +300,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
             <button
               type="button"
               onClick={() => setShowJsonModal(true)}
-              className="tactile-press inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-surface px-3.5 py-2.5 text-sm font-medium text-stone-700 hover:border-stone-400 min-h-[44px] whitespace-nowrap"
+              className="tactile-press cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle bg-secondary px-3.5 py-2.5 text-sm font-medium text-ink-secondary hover:border-strong hover:text-ink min-h-[44px] whitespace-nowrap"
             >
               <Code2 className="w-4 h-4" aria-hidden="true" />
               <span>{t.dashboard.viewJson}</span>
@@ -309,11 +309,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
             <button
               type="button"
               onClick={onStartOver}
-              className="tactile-press inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-600 hover:text-stone-900 min-h-[44px] whitespace-nowrap"
+              className="tactile-press cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-xl border border-subtle bg-elevated px-3 py-2.5 text-sm font-medium text-ink-secondary hover:text-ink min-h-[44px] whitespace-nowrap"
               title={t.dashboard.startOver}
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">{t.dashboard.startOver}</span>
+              <span>{t.dashboard.startOver}</span>
             </button>
           </div>
         </div>
@@ -324,7 +324,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
         <section aria-labelledby="alerts-heading" className="space-y-3">
           <h2
             id="alerts-heading"
-            className="text-base sm:text-lg font-bold text-stone-900"
+            className="text-base sm:text-lg font-bold text-ink"
           >
             {t.dashboard.alertsTitle}
           </h2>
@@ -378,7 +378,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
       <section aria-labelledby="layers-heading" className="space-y-6">
         <h2
           id="layers-heading"
-          className="text-lg sm:text-xl font-bold text-stone-900"
+          className="text-lg sm:text-xl font-bold text-ink"
         >
           {t.dashboard.layersTitle}
         </h2>
@@ -390,15 +390,15 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
               id={`tier-${tier.layer}`}
               className={`scroll-mt-28 space-y-3 transition-shadow rounded-2xl ${
                 activeLayer === tier.layer
-                  ? 'ring-2 ring-brand/35 bg-brand/[0.02] p-3 sm:p-4 -mx-3 sm:-mx-4'
+                  ? 'ring-2 ring-accent/35 bg-accent-subtle/20 p-3 sm:p-4 -mx-3 sm:-mx-4'
                   : ''
               }`}
             >
-              <div className="flex items-baseline justify-between gap-4 border-b border-stone-200 pb-2">
-                <h3 className="text-base sm:text-lg font-bold text-stone-900">
+              <div className="flex items-baseline justify-between gap-4 border-b border-subtle pb-2">
+                <h3 className="text-base sm:text-lg font-bold text-ink">
                   0{idx + 1}. {lang === 'ta' ? tier.title_ta : tier.title_en}
                 </h3>
-                <span className="text-xs text-stone-500 tabular-nums">
+                <span className="text-xs text-ink-muted tabular-nums">
                   {format(t.dashboard.speciesCount, {
                     count: tier.recommendations.length,
                   })}
@@ -465,16 +465,16 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
 
         {bomRows.length === 0 ? (
           <div className="p-6 text-center space-y-3">
-            <h3 className="text-sm sm:text-base font-bold text-stone-900">
+            <h3 className="text-sm sm:text-base font-bold text-ink">
               {t.dashboard.emptyPlanTitle}
             </h3>
-            <p className="text-xs sm:text-sm text-stone-600 max-w-xl mx-auto leading-relaxed">
+            <p className="text-xs sm:text-sm text-ink-secondary max-w-xl mx-auto leading-relaxed">
               {t.dashboard.emptyPlanDesc}
             </p>
             <button
               type="button"
               onClick={onEditInputs}
-              className="tactile-press inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark min-h-[44px]"
+              className="tactile-press cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover min-h-[44px]"
             >
               <Pencil className="w-4 h-4" aria-hidden="true" />
               <span>{t.dashboard.editInputs}</span>
@@ -484,7 +484,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm tabular-nums">
               <thead>
-                <tr className="border-b border-stone-200 bg-surface text-xs font-semibold text-stone-600">
+                <tr className="border-b border-subtle bg-secondary text-xs font-semibold text-ink-secondary">
                   <th className="px-4 sm:px-6 py-3">{t.dashboard.colPlant}</th>
                   <th className="px-4 py-3">{t.dashboard.colLayer}</th>
                   <th className="px-4 py-3 text-right">{t.dashboard.colSpacing}</th>
@@ -493,40 +493,40 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
                   <th className="px-4 sm:px-6 py-3">{t.dashboard.colSeason}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-subtle">
                 {bomRows.map(({ layerTitle, rec }) => (
                   <tr
                     key={rec.plant.plant_id}
-                    className="hover:bg-stone-50/70 transition-colors"
+                    className="hover:bg-secondary/60 transition-colors"
                   >
                     <td className="px-4 sm:px-6 py-3.5">
-                      <div className="font-bold text-stone-900">
+                      <div className="font-bold text-ink">
                         {lang === 'ta'
                           ? rec.plant.tamil_name
                           : rec.plant.english_name}
                       </div>
-                      <div className="font-botanical text-xs text-stone-500">
+                      <div className="font-botanical text-xs text-ink-muted">
                         {rec.plant.botanical_name}
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-stone-600">
+                    <td className="px-4 py-3.5 text-xs text-ink-secondary">
                       {layerTitle}
                     </td>
-                    <td className="px-4 py-3.5 text-right text-stone-700 whitespace-nowrap">
+                    <td className="px-4 py-3.5 text-right text-ink-secondary whitespace-nowrap">
                       {rec.bom.spacing_ft} {t.dashboard.feetUnit}
                     </td>
-                    <td className="px-4 py-3.5 text-right text-stone-700">
+                    <td className="px-4 py-3.5 text-right text-ink-secondary">
                       {rec.bom.rows}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-bold text-brand whitespace-nowrap">
+                    <td className="px-4 py-3.5 text-right font-bold text-accent whitespace-nowrap">
                       {rec.bom.total_units_needed.toLocaleString('en-IN')}{' '}
-                      <span className="font-normal text-xs text-stone-600">
+                      <span className="font-normal text-xs text-ink-secondary">
                         {lang === 'ta'
                           ? rec.bom.unit_label_ta
                           : rec.bom.unit_label_en}
                       </span>
                     </td>
-                    <td className="px-4 sm:px-6 py-3.5 text-xs text-stone-600">
+                    <td className="px-4 sm:px-6 py-3.5 text-xs text-ink-secondary">
                       {rec.plant.planting_method.best_seasons.join(' · ')}
                     </td>
                   </tr>
@@ -540,24 +540,24 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
       {/* Section D: Seasonal Calendar & General Field Mitigations */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Seasonal Planting Calendar */}
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
+        <div className="rounded-2xl border border-subtle bg-elevated p-5 sm:p-6">
           <div className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-brand" aria-hidden="true" />
-            <h2 className="text-base sm:text-lg font-bold text-stone-900">
+            <Calendar className="w-5 h-5 text-accent" aria-hidden="true" />
+            <h2 className="text-base sm:text-lg font-bold text-ink">
               {t.dashboard.calendarTitle}
             </h2>
           </div>
 
           {seasonalGroups.length === 0 ? (
-            <p className="mt-3 text-sm text-stone-600 leading-relaxed">
+            <p className="mt-3 text-sm text-ink-secondary leading-relaxed">
               {t.dashboard.emptyPlanDesc}
             </p>
           ) : (
-            <div className="mt-4 divide-y divide-stone-100">
+            <div className="mt-4 divide-y divide-subtle">
               {seasonalGroups.map(([season, names]) => (
                 <div key={season} className="py-3 first:pt-0 last:pb-0">
                   <div className="text-xs font-bold text-earth">{season}</div>
-                  <div className="mt-1 text-sm text-stone-800">
+                  <div className="mt-1 text-sm text-ink">
                     {names.join(' · ')}
                   </div>
                 </div>
@@ -567,30 +567,30 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
         </div>
 
         {/* Year-1 Protection & Shade Management */}
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 space-y-4">
+        <div className="rounded-2xl border border-subtle bg-elevated p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-brand" aria-hidden="true" />
-            <h2 className="text-base sm:text-lg font-bold text-stone-900">
+            <ShieldCheck className="w-5 h-5 text-accent" aria-hidden="true" />
+            <h2 className="text-base sm:text-lg font-bold text-ink">
               {t.dashboard.mitigationsTitle}
             </h2>
           </div>
 
           <div className="space-y-4 text-sm">
             <div>
-              <h3 className="font-bold text-stone-900">
+              <h3 className="font-bold text-ink">
                 {t.dashboard.yearOneTitle}
               </h3>
-              <p className="mt-1 text-stone-600 leading-relaxed">
+              <p className="mt-1 text-ink-secondary leading-relaxed">
                 {lang === 'ta'
                   ? result.general_mitigations.year_one_protection_ta
                   : result.general_mitigations.year_one_protection_en}
               </p>
             </div>
-            <div className="pt-3 border-t border-stone-100">
-              <h3 className="font-bold text-stone-900">
+            <div className="pt-3 border-t border-subtle">
+              <h3 className="font-bold text-ink">
                 {t.dashboard.shadeTitle}
               </h3>
-              <p className="mt-1 text-stone-600 leading-relaxed">
+              <p className="mt-1 text-ink-secondary leading-relaxed">
                 {lang === 'ta'
                   ? result.general_mitigations.shade_management_ta
                   : result.general_mitigations.shade_management_en}
@@ -612,7 +612,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
             <button
               type="button"
               onClick={handleDownloadJson}
-              className="tactile-press inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:border-brand min-h-[36px]"
+              className="tactile-press cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-strong bg-elevated px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent min-h-[36px]"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t.dashboard.downloadJson}</span>
@@ -622,10 +622,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
               onClick={() => {
                 void handleCopyJson();
               }}
-              className="tactile-press inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 hover:border-brand min-h-[36px]"
+              className="tactile-press cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-strong bg-elevated px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent min-h-[36px]"
             >
               {copiedJson ? (
-                <Check className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
+                <Check className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
               ) : (
                 <Copy className="w-3.5 h-3.5" aria-hidden="true" />
               )}
@@ -636,7 +636,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = React.memo(({
           </>
         }
       >
-        <pre className="overflow-auto p-5 text-xs font-mono text-stone-800 bg-surface leading-relaxed">
+        <pre className="overflow-auto p-5 text-xs font-mono text-ink bg-secondary leading-relaxed">
           {showJsonModal ? getJsonPayload() : ''}
         </pre>
       </Modal>

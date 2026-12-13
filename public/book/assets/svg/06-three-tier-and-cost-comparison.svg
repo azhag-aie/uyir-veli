@@ -1,0 +1,79 @@
+<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans Tamil', sans-serif">
+  <!-- Background -->
+  <rect width="800" height="420" rx="16" fill="#FFFBEB" stroke="#14532D" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="24" y="16" width="752" height="46" rx="10" fill="#14532D"/>
+  <text x="400" y="45" text-anchor="middle" fill="#FFFBEB" font-size="14.5" font-weight="bold">
+    நவீன 3-அடுக்கு உயிர்வேலி கட்டமைப்பு &amp; செலவு–பயன் ஒப்பீடு (3-Tier Architecture &amp; Cost Value)
+  </text>
+
+  <!-- LEFT PANEL: 3-Tier Bio-Fence Cross Section -->
+  <g transform="translate(24, 76)">
+    <rect width="415" height="272" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+    <text x="207" y="26" text-anchor="middle" fill="#14532D" font-size="13.5" font-weight="bold">
+      நவீன 3-அடுக்கு உயிர்வேலி (3-Tier Bio-Fence)
+    </text>
+
+    <!-- Ground Line -->
+    <line x1="16" y1="220" x2="399" y2="220" stroke="#9A3412" stroke-width="3"/>
+    <rect x="16" y="220" width="383" height="38" rx="4" fill="#9A3412" opacity="0.15"/>
+
+    <!-- Layer 1: Outer Defense -->
+    <ellipse cx="75" cy="182" rx="42" ry="38" fill="#9A3412"/>
+    <text x="75" y="178" text-anchor="middle" fill="#FFFBEB" font-size="11" font-weight="bold">அடுக்கு 1: வெளிப்புறம்</text>
+    <text x="75" y="194" text-anchor="middle" fill="#FEF3C7" font-size="9.5">(முள் தடுப்பு அரண்)</text>
+    <text x="75" y="242" text-anchor="middle" fill="#9A3412" font-size="9.5" font-weight="bold">கிளுவை / கற்றாழை / கள்ளி</text>
+
+    <!-- Layer 2: Core Structural -->
+    <rect x="184" y="130" width="12" height="90" fill="#78350F"/>
+    <ellipse cx="190" cy="96" rx="54" ry="48" fill="#14532D"/>
+    <text x="190" y="92" text-anchor="middle" fill="#FFFBEB" font-size="11" font-weight="bold">அடுக்கு 2: நடுப்பகுதி</text>
+    <text x="190" y="108" text-anchor="middle" fill="#D1FAE5" font-size="9.5">(காற்றுத் தடுப்பான் &amp; மரம்)</text>
+    <text x="190" y="242" text-anchor="middle" fill="#14532D" font-size="9.5" font-weight="bold">மலைவேம்பு / மூங்கில் / பனை</text>
+
+    <!-- Layer 3: Inner Functional -->
+    <ellipse cx="295" cy="175" rx="40" ry="44" fill="#15803D"/>
+    <text x="295" y="172" text-anchor="middle" fill="#FFFBEB" font-size="11" font-weight="bold">அடுக்கு 3: உட்புறம்</text>
+    <text x="295" y="188" text-anchor="middle" fill="#DCFCE7" font-size="9.5">(பூச்சிவிரட்டி &amp; தீவனம்)</text>
+    <text x="295" y="242" text-anchor="middle" fill="#15803D" font-size="9.5" font-weight="bold">நொச்சி / கிளைரிசிடியா</text>
+
+    <!-- Crop Zone -->
+    <rect x="348" y="190" width="52" height="30" rx="5" fill="#DCFCE7" stroke="#15803D"/>
+    <text x="374" y="209" text-anchor="middle" fill="#14532D" font-size="10" font-weight="bold">பயிர்</text>
+  </g>
+
+  <!-- RIGHT PANEL: Cost vs Long-Term Value Comparison -->
+  <g transform="translate(454, 76)">
+    <rect width="322" height="272" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+    <text x="161" y="26" text-anchor="middle" fill="#9A3412" font-size="13.5" font-weight="bold">
+      செலவு vs பலன் ஒப்பீடு (Cost vs Value)
+    </text>
+
+    <!-- Bar 1: Barbed / Solar Fence Cost -->
+    <text x="20" y="58" fill="#1F2937" font-size="11" font-weight="bold">கம்பி / மின்வேலி ஆரம்பச் செலவு (100%)</text>
+    <rect x="20" y="66" width="280" height="22" rx="6" fill="#9A3412"/>
+    <text x="160" y="81" text-anchor="middle" fill="#FFFBEB" font-size="10.5" font-weight="bold">₹50,000 – ₹2,00,000 / ஏக்கர் (வருமானம்: ₹0)</text>
+
+    <!-- Bar 2: 3-Tier Bio-Fence Cost -->
+    <text x="20" y="114" fill="#1F2937" font-size="11" font-weight="bold">3-அடுக்கு உயிர்வேலி செலவு (~10% மட்டுமே)</text>
+    <rect x="20" y="122" width="42" height="22" rx="6" fill="#15803D"/>
+    <text x="70" y="137" fill="#14532D" font-size="10.5" font-weight="bold">மிகக் குறைந்த முதலீடு (₹5,796 / 100மீ)</text>
+
+    <!-- Divider -->
+    <line x1="20" y1="160" x2="302" y2="160" stroke="#FEF3C7" stroke-width="2"/>
+
+    <!-- Value Return Box -->
+    <rect x="20" y="172" width="282" height="84" rx="8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
+    <text x="161" y="192" text-anchor="middle" fill="#14532D" font-size="11.5" font-weight="bold">உயிர்வேலி தரும் தொடர் வருமானம் &amp; நன்மை:</text>
+    <text x="161" y="211" text-anchor="middle" fill="#1F2937" font-size="10.5">• மலைவேம்பு, மூங்கில், பழங்கள் (களாக்காய் ₹50/கிலோ)</text>
+    <text x="161" y="228" text-anchor="middle" fill="#1F2937" font-size="10.5">• சுத்தமான தேன், வாசனைத் தைலம் &amp; தீவனம்</text>
+    <text x="161" y="245" text-anchor="middle" fill="#1F2937" font-size="10.5">• 50+ ஆண்டுகள் ஆயுள் &amp; கார்பன் சேமிப்பு</text>
+  </g>
+
+  <!-- Bottom Co-Production Banner -->
+  <rect x="24" y="360" width="752" height="44" rx="8" fill="#14532D"/>
+  <text x="400" y="387" text-anchor="middle" fill="#FFFBEB" font-size="12.5" font-weight="bold">
+    திண்டுக்கல் ஆய்வுக் கொள்கை: "Affordable First, Smart Where Needed" — இயற்கை உயிர்வேலி + தேவைப்படும் இடத்தில் நவீன எச்சரிக்கை
+  </text>
+</svg>

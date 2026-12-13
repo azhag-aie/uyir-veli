@@ -22,7 +22,7 @@ function generateLlmsFiles(bookFiles) {
   const plants = JSON.parse(fs.readFileSync(plantsPath, 'utf-8'));
 
   const llmsTxt = [
-    '# இட்டேரி — உயிர் வேலிகள் (Itteri — Uyir Veli)',
+    '# உயிர் வேலி (Uyir Veli)',
     '',
     '> Zero-backend, offline-first Tamil (ta) & English (en) Ainthinai Bio-Fencing Knowledge Base & Bill of Materials (BOM) Recommendation Engine for Tamil Nadu Agroecology.',
     '',
@@ -39,7 +39,7 @@ function generateLlmsFiles(bookFiles) {
     `- [llms-full.txt](${siteUrl}/llms-full.txt)`,
     '',
     '## Citation',
-    'Cite as: "Itteri — Uyir Veli (இட்டேரி — உயிர் வேலிகள்), Ainthinai Bio-Fencing Knowledge Base, CC BY-SA 4.0 / MIT".',
+    'Cite as: "Uyir Veli (உயிர் வேலி), Ainthinai Bio-Fencing Knowledge Base, CC BY-SA 4.0 / MIT".',
     '',
   ].join('\n');
 
